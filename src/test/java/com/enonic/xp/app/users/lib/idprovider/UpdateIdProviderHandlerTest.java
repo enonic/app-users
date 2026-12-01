@@ -54,6 +54,15 @@ public class UpdateIdProviderHandlerTest
     }
 
     @Test
+    public void testUpdateDropsSetWithoutValues()
+    {
+        Mockito.when( securityService.updateIdProvider( Mockito.isA( UpdateIdProviderParams.class ) ) )
+            .thenAnswer( invocation -> edit( invocation.getArgument( 0 ), TestDataFixtures.testIdProvider() ) );
+
+        runFunction( SCRIPT, "updateDropsSetWithoutValues" );
+    }
+
+    @Test
     public void testClearIdProvider()
     {
         Mockito.when( securityService.updateIdProvider( Mockito.isA( UpdateIdProviderParams.class ) ) )

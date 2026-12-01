@@ -81,46 +81,14 @@ describe('isConfigValid', () => {
 });
 
 describe('savedConfigOf', () => {
-  it('writes the tree as typed properties, and nothing for a set nobody added', () => {
+  it('writes the tree as typed properties, an untouched set as an empty array', () => {
     const tree = openConfigTree(form(), []);
     tree.setStringByPath('clientId', 'intranet');
 
     expect(savedConfigOf(tree)).toEqual([
       { name: 'clientId', type: 'String', values: [{ v: 'intranet' }] },
+      { name: 'claimMappings', type: 'PropertySet', values: [] },
     ]);
-  });
-
-  it('writes an added set with its values', () => {
-    const tree = openConfigTree(form(), []);
-    tree.setStringByPath('clientId', 'intranet');
-    tree.getRoot().addPropertySet('claimMappings');
-    tree.setStringByPath('claimMappings[0].claim', 'email');
-
-    const claimMappings = savedConfigOf(tree).find(({ name }) => name === 'claimMappings');
-
-    expect(claimMappings?.values).toHaveLength(1);
-    expect(claimMappings?.values[0]?.set).toContainEqual({
-      name: 'claim',
-      type: 'String',
-      values: [{ v: 'email' }],
-    });
-  });
-
-  it('drops a stored set without values, at any depth', () => {
-    const tree = openConfigTree(form(), [
-      { name: 'clientId', type: 'String', values: [{ v: 'intranet' }] },
-      { name: 'twoFactorEmail', type: 'PropertySet', values: [] },
-      {
-        name: 'forgotPassword',
-        type: 'PropertySet',
-        values: [{ set: [{ name: 'reCaptcha', type: 'PropertySet', values: [] }] }],
-      },
-    ]);
-
-    const saved = savedConfigOf(tree);
-
-    expect(saved.some(({ name }) => name === 'twoFactorEmail')).toBe(false);
-    expect(saved.find(({ name }) => name === 'forgotPassword')?.values).toEqual([{ set: [] }]);
   });
 });
 

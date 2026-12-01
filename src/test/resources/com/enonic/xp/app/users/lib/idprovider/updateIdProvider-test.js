@@ -41,6 +41,26 @@ exports.updateIdProvider = function () {
   t.assertJsonEquals(expected, result);
 };
 
+// The stored provider holds a null set, which reads as a set without values. Written back the way a form
+// sends it, it is no longer stored at all (#2961).
+exports.updateDropsSetWithoutValues = function () {
+  var title = { name: 'title', type: 'String', values: [{ v: 'App Title' }] };
+
+  var result = idProvider.updateIdProvider({
+    idProvider: 'myIdProvider',
+    displayName: 'Id provider test',
+    idProviderConfig: {
+      applicationKey: 'com.enonic.app.test',
+      config: [title, { name: 'emptySet', type: 'PropertySet', values: [] }],
+    },
+  });
+
+  t.assertJsonEquals(
+    { applicationKey: 'com.enonic.app.test', config: [title] },
+    result.idProviderConfig,
+  );
+};
+
 // What the params alone cannot express: an absent description and a null binding are written as absences
 // rather than skipped, so a provider can be renamed back to serving no login.
 exports.clearIdProvider = function () {

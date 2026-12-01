@@ -49,9 +49,15 @@ public final class ScriptValueToIdProviderConfigTranslator
         final List<ScriptValue> values = propertyArray.getMember( "values" ).getArray();
 
         // An empty `values` is a property present with no value — the null `Reference` the mapper left out.
+        // Not so for a set: a form sends one for every set nobody added, and a null set stored for it reads
+        // back to the application as `{}`, a set it takes for added (#2961). XP's own `PropertyTreeJson`
+        // stores nothing for it either; a null set is written as `[{}]`.
         if ( values.isEmpty() )
         {
-            addProperty( null, type, name, parent );
+            if ( !type.equals( ValueTypes.PROPERTY_SET ) )
+            {
+                addProperty( null, type, name, parent );
+            }
             return;
         }
 

@@ -66,6 +66,14 @@ public class CreateIdProviderHandlerTest
         assertEquals( ValueTypes.LONG, config.getProperty( "sessionTimeout" ).getType() );
         assertNull( config.getLong( "sessionTimeout" ) );
 
+        // A set without values is a set nobody added: nothing is stored for it, at any depth (#2961).
+        assertNull( config.getProperty( "emptySet" ) );
+        assertNull( config.getSet( "forgotPassword" ).getProperty( "reCaptcha" ) );
+
+        // A null set is still one, when it is sent as a value.
+        assertEquals( ValueTypes.PROPERTY_SET, config.getProperty( "nullSet" ).getType() );
+        assertNull( config.getSet( "nullSet" ) );
+
         // The entry naming the principal that no longer exists never reaches the platform.
         final IdProviderAccessControlEntry entry =
             params.getIdProviderPermissions().getEntry( PrincipalKey.from( "group:myIdProvider:group" ) );
