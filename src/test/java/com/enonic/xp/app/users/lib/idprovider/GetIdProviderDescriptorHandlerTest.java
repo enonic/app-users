@@ -85,8 +85,9 @@ public class GetIdProviderDescriptorHandlerTest
 
     private static Form form()
     {
-        return Form.create()
-            .addFormItem( Input.create().name( "appDomain" ).label( "Domain" ).inputType( InputTypeName.TEXT_LINE ).occurrences( 1, 1 ).build() )
-            .build();
+        final Input domain =
+            Input.create().name( "appDomain" ).label( "Domain" ).inputType( InputTypeName.TEXT_LINE ).occurrences( 1, 1 ).build();
+
+        return Form.create().addFormItem( domain ).build();
     }
 }
