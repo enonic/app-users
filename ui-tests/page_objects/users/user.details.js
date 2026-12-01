@@ -4,7 +4,7 @@
  * The details panel of a user (pages/users/UserDetails): the header with the display name and the
  * login, then the sections
  *
- *   User         - ID provider, Email; Edit
+ *   User         - ID provider, Email, Editing (why the user cannot be edited, when it cannot); Edit
  *   Credentials  - Password ('Set' / 'Not set'); Edit credentials
  *   Memberships  - the 'Transitive memberships' checkbox (only when the user may inherit any)
  *   Roles (N)    - the roles, one row each; Edit roles
@@ -27,7 +27,14 @@ const SECTION = Object.freeze({
 const FIELD = Object.freeze({
   ID_PROVIDER: 'ID provider',
   EMAIL: 'Email',
+  EDITING: 'Editing',
   PASSWORD: 'Password',
+});
+
+// What the 'Editing' field reads for a user this app may not edit: EXTERNAL when the application
+// bound to its ID provider keeps the users in a remote system (mode MIXED or EXTERNAL).
+const EDITING = Object.freeze({
+  EXTERNAL: 'Locked (Managed by external ID provider)',
 });
 
 const BUTTON = Object.freeze({
@@ -65,6 +72,10 @@ class UserDetails extends DetailsPanel {
     return PASSWORD;
   }
 
+  static get EDITING() {
+    return EDITING;
+  }
+
   // The login shown under the display name
   getLogin() {
     return this.getSubtitle();
@@ -89,6 +100,19 @@ class UserDetails extends DetailsPanel {
     return super.isEditButtonDisplayed(BUTTON.EDIT, SECTION.USER);
   }
 
+  isEditButtonEnabled() {
+    return super.isEditButtonEnabled(BUTTON.EDIT, SECTION.USER);
+  }
+
+  // Why the user cannot be edited (UserDetails.EDITING.*) - undefined for a user that can be.
+  getEditing() {
+    return this.getFieldValue(SECTION.USER, FIELD.EDITING);
+  }
+
+  waitForEditing(expected, ms = appConst.TIMEOUT.MEDIUM) {
+    return this.waitForFieldValue(SECTION.USER, FIELD.EDITING, expected, ms);
+  }
+
   // Credentials
 
   // 'Set' or 'Not set' (UserDetails.PASSWORD.*)
@@ -111,6 +135,10 @@ class UserDetails extends DetailsPanel {
 
   isEditCredentialsButtonDisplayed() {
     return super.isEditButtonDisplayed(BUTTON.EDIT_CREDENTIALS, SECTION.CREDENTIALS);
+  }
+
+  isEditCredentialsButtonEnabled() {
+    return super.isEditButtonEnabled(BUTTON.EDIT_CREDENTIALS, SECTION.CREDENTIALS);
   }
 
   // Memberships
