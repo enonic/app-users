@@ -9,7 +9,7 @@ allow:
   - 'role:system.user.admin'
   - 'role:system.user.app'
 interfaces:
-  - 'settings.section'
+  - 'admin.settings'
 config:
   order: 21
   path: 'users'

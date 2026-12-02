@@ -1,7 +1,7 @@
 # App Users
 
 Enonic XP admin application: Users, Groups, Roles and ID Providers. The four sections return to this
-app as `settings.section` admin extensions for the Settings shell (enonic/app-settings#106; the plan
+app as `admin.settings` admin extensions for the Settings shell (enonic/app-settings#106; the plan
 is [#2628](https://github.com/enonic/app-users/issues/2628)).
 
 The `extensions` branch carries **only** the new world — the lib-admin-ui tool, its GraphQL API, its
