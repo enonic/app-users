@@ -91,7 +91,7 @@ export function createAvailabilityCheck({ ask, keyOf }: AvailabilityQuestion): A
     receive,
     fail,
 
-    ask(scope, value, { immediate = false, except } = {}) {
+    ask(scope, value, { immediate = false, except }: AvailabilityCheckOptions = {}) {
       cancel();
 
       const trimmed = value.trim();
