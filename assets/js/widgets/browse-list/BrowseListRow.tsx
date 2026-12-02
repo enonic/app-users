@@ -22,8 +22,7 @@ const BROWSE_LIST_ROW_NAME = 'BrowseListRow';
 // Row geometry follows Content Studio's content tree rows; the focus ring is `TreeList`'s own.
 const ROW_CLASS = 'min-h-12';
 
-const META_CLASS =
-  'text-subtle group-data-[tone=inverse]:text-alt text-right text-sm whitespace-nowrap';
+const META_CLASS = 'group-data-[tone=inverse]:text-alt text-right whitespace-nowrap';
 const META_COLUMN_CLASS = 'min-w-28';
 const META_LAST_COLUMN_CLASS = 'min-w-20';
 
