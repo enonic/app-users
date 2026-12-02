@@ -40,6 +40,11 @@ exports.createIdProvider = function () {
                   type: 'String',
                   values: [{ v: 'MyWebsite' }],
                 },
+                {
+                  name: 'reCaptcha',
+                  type: 'PropertySet',
+                  values: [],
+                },
               ],
             },
           ],
@@ -48,6 +53,11 @@ exports.createIdProvider = function () {
           name: 'emptySet',
           type: 'PropertySet',
           values: [],
+        },
+        {
+          name: 'nullSet',
+          type: 'PropertySet',
+          values: [{}],
         },
         {
           name: 'defaultGroups',
