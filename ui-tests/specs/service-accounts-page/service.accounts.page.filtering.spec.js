@@ -40,8 +40,8 @@ describe('service.accounts.page.filtering.spec - Service Accounts page: the sear
     await serviceAccountsPage.waitForRowByDisplayNameDisplayed(DISPLAY_NAME);
     assert.equal(
       await serviceAccountsPage.getServiceAccountNameByDisplayName(DISPLAY_NAME),
-      ID,
-      'The row should show the ID typed in the editor under the display name',
+      EMAIL,
+      'The row should show the email typed in the editor under the display name',
     );
     // 2. The display name, the email and the ID entered one after another: three tags, and the
     //    account is still the one listed - every term matches it, nothing else matches all three.
@@ -109,7 +109,7 @@ describe('service.accounts.page.filtering.spec - Service Accounts page: the sear
       [DISPLAY_NAME],
       'The search by ID should leave the new account alone',
     );
-    assert.equal(await serviceAccountsPage.getServiceAccountNameByDisplayName(DISPLAY_NAME), ID);
+    assert.equal(await serviceAccountsPage.getServiceAccountNameByDisplayName(DISPLAY_NAME), EMAIL);
   });
 
   it('WHEN the email of the new service account has been entered in the search input THEN that account alone should be listed', async () => {

@@ -98,7 +98,7 @@ class UsersPage extends BrowsePage {
     return this.getRowDisplayNames();
   }
 
-  // Names (the line under the display name) of the users listed, in display order.
+  // The line under the display name - the email, or the user name without one - of the users listed, in display order.
   getUserNames() {
     return this.getRowNames();
   }
