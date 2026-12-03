@@ -17,11 +17,18 @@ describe('toServiceAccountRow', () => {
     expect(toServiceAccountRow(account).key).toBe('user:system:reporting');
   });
 
-  it('shows the display name over the user name', () => {
+  it('shows the display name over the user name without an email', () => {
     const { title, subtitle } = toServiceAccountRow(account);
 
     expect(title).toBe('Reporting service');
     expect(subtitle).toBe('reporting');
+  });
+
+  it('shows the email when the account has one', () => {
+    expect(toServiceAccountRow({ ...account, email: 'reports@example.com' }).subtitle).toBe(
+      'reports@example.com',
+    );
+    expect(toServiceAccountRow({ ...account, email: '' }).subtitle).toBe('reporting');
   });
 
   it('carries no provider cell — every row is the system store', () => {

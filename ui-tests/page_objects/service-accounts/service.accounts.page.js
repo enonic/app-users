@@ -31,7 +31,7 @@ class ServiceAccountsPage extends BrowsePage {
     return this.getRowDisplayNames();
   }
 
-  // Names (the line under the display name) of the service accounts listed, in display order.
+  // The line under the display name - the email, or the user name without one - of the service accounts listed, in display order.
   getServiceAccountNames() {
     return this.getRowNames();
   }
