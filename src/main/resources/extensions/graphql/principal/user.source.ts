@@ -144,6 +144,21 @@ export function countUsers(idProvider: string, search: string): number {
   return findUsers({ start: 0, count: 0, query: queryExpression(search, [idProvider]) }).total;
 }
 
+/** A page of the users `countUsers` counts. Ordered, since paging is sound only over a total order. */
+export function listUserItems(
+  idProvider: string,
+  search: string,
+  start: number,
+  count: number,
+): PrincipalItem[] {
+  return findUsers({
+    start,
+    count,
+    query: queryExpression(search, [idProvider]),
+    sort: SORT_EXPRESSIONS.displayNameAsc,
+  }).hits.map(toPrincipalItem);
+}
+
 /**
  * Null for a key no user answers to, which is a legitimate answer rather than a failure.
  *

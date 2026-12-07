@@ -28,6 +28,7 @@ import {
   findUserByEmail,
   getUser,
   listUserGroups,
+  listUserItems,
   listUserPublicKeys,
   listUserRoles,
   listUsers,
@@ -398,6 +399,23 @@ describe('countUsers', () => {
       start: 0,
       count: 0,
       query: `${ALICE} AND userStoreKey="ldap"`,
+    });
+  });
+});
+
+describe('listUserItems', () => {
+  // ! The same expression as the count, or a set could count a user its page leaves out.
+  it('pages the users the count counts, ordered so the pages do not overlap', () => {
+    vi.mocked(findUsers).mockReturnValue(found([user('alice', 'Alice Ward')]));
+
+    expect(listUserItems('ldap', 'alice', 100, -1)).toEqual([
+      { key: 'user:system:alice', type: 'user', displayName: 'Alice Ward' },
+    ]);
+    expect(calledWith()).toEqual({
+      start: 100,
+      count: -1,
+      query: `${ALICE} AND userStoreKey="ldap"`,
+      sort: 'displayName ASC, _path ASC',
     });
   });
 });

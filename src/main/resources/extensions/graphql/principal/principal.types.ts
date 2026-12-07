@@ -9,8 +9,8 @@ import {
 
 import { generator } from '../schema/generator';
 import { countPrincipals, listPrincipals, type PrincipalSetSource } from './id-provider.source';
-import type { PrincipalPage } from './principal.source';
-import { countUsers } from './user.source';
+import type { PrincipalItem, PrincipalPage } from './principal.source';
+import { countUsers, listUserItems } from './user.source';
 
 // ? Lowercase values, against GraphQL habit: they mirror the platform's own discriminator, so the
 // ? wire shape is the one `Principal` from @enonic-types/core already describes and neither side
@@ -72,12 +72,18 @@ export const PrincipalDeletionType: GraphQLType = generator.createObjectType({
   },
 });
 
-// ? A searched user count goes through `findUsers`, as the list of users does: `findPrincipals` writes
+// ? A searched user set goes through `findUsers`, as the list of users does: `findPrincipals` writes
 // ? its own expression, so the two could disagree.
 function totalOf(source: PrincipalSetSource): number {
   return source.type === 'user' && source.search !== undefined
     ? countUsers(source.idProvider, source.search)
     : countPrincipals(source);
+}
+
+function itemsOf(source: PrincipalSetSource, start: number, count: number): PrincipalItem[] {
+  return source.type === 'user' && source.search !== undefined
+    ? listUserItems(source.idProvider, source.search, start, count)
+    : listPrincipals(source, start, count);
 }
 
 /**
@@ -101,7 +107,7 @@ export const PrincipalSetType: GraphQLType = generator.createObjectType({
         'A page of the set, in the order the search answered — `findPrincipals` takes no order, so paging is sound only as long as nothing re-sorts it. `count: -1` is every row, which on a directory-backed provider is the whole directory.',
       args: { start: nonNull(GraphQLInt), count: nonNull(GraphQLInt) },
       resolve: (env: { source: PrincipalSetSource; args: { start: number; count: number } }) =>
-        listPrincipals(env.source, env.args.start, env.args.count),
+        itemsOf(env.source, env.args.start, env.args.count),
     },
   },
 });
