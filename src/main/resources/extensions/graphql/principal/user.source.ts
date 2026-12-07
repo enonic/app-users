@@ -433,11 +433,10 @@ function queryExpression(
 ): string {
   const parts: string[] = [];
 
-  // Every term has to match, in any field and any order, as the client-side sections read a query.
-  (search ?? '')
-    .split(/\s+/)
-    .filter((term) => term.length > 0)
-    .forEach((term) => parts.push(termExpression(term)));
+  const needle = search?.trim();
+  if (needle != null && needle.length > 0) {
+    parts.push(searchExpression(needle));
+  }
 
   // Several providers are an OR of the same constraint, so the filter can tick more than one, as the
   // client-side filters of the other sections do.
@@ -458,14 +457,24 @@ function queryExpression(
   return parts.join(' AND ');
 }
 
-// ! `LIKE` is the only match inside a word the index offers, and it folds case but not diacritics.
-// ! `fulltext` and `ngram` stay beside it because they do fold them, from a word's start.
-function termExpression(term: string): string {
-  const args = `"${SEARCH_FIELDS}","${escapeQueryValue(term)}","AND"`;
-  const pattern = `"*${escapeQueryValue(escapeWildcards(term))}*"`;
-  const infix = INFIX_FIELDS.map((field) => `${field} LIKE ${pattern}`).join(' OR ');
+// ! `fulltext` and `ngram` take the text whole, so a quoted phrase and the `|` and `-` operators keep
+// ! their meaning. `LIKE` is the only match inside a word, case-blind but not diacritic-blind, and it
+// ! reads a whole stored value: it takes one term at a time, every one of them required.
+function searchExpression(needle: string): string {
+  const args = `"${SEARCH_FIELDS}","${escapeQueryValue(needle)}","AND"`;
+  const terms = needle.split(/\s+/);
+  const infix =
+    terms.length === 1
+      ? fragmentExpression(needle)
+      : `(${terms.map((term) => `(${fragmentExpression(term)})`).join(' AND ')})`;
 
   return `(fulltext(${args}) OR ngram(${args}) OR ${infix})`;
+}
+
+function fragmentExpression(term: string): string {
+  const pattern = `"*${escapeQueryValue(escapeWildcards(term))}*"`;
+
+  return INFIX_FIELDS.map((field) => `${field} LIKE ${pattern}`).join(' OR ');
 }
 
 // A typed `*` or `?` is text, not a pattern; the backslash is the wildcard query's own escape.

@@ -244,13 +244,14 @@ describe('listUsers', () => {
     expect(calledWith()?.query).toBe(ALICE);
   });
 
-  it('needs every term, each matched on its own', () => {
+  // ! Whole to `fulltext` and `ngram`, or a quoted phrase and the `|` operator stop meaning anything.
+  it('sends the text whole to the analyzed clauses and needs every term as a fragment', () => {
     vi.mocked(findUsers).mockReturnValue(found([]));
 
-    listUsers({ search: ' lic   ard ' });
+    listUsers({ search: ' lic | ard ' });
 
     expect(calledWith()?.query).toBe(
-      '(fulltext("_allText,displayName","lic","AND") OR ngram("_allText,displayName","lic","AND") OR displayName LIKE "*lic*" OR email LIKE "*lic*" OR login LIKE "*lic*") AND (fulltext("_allText,displayName","ard","AND") OR ngram("_allText,displayName","ard","AND") OR displayName LIKE "*ard*" OR email LIKE "*ard*" OR login LIKE "*ard*")',
+      '(fulltext("_allText,displayName","lic | ard","AND") OR ngram("_allText,displayName","lic | ard","AND") OR ((displayName LIKE "*lic*" OR email LIKE "*lic*" OR login LIKE "*lic*") AND (displayName LIKE "*|*" OR email LIKE "*|*" OR login LIKE "*|*") AND (displayName LIKE "*ard*" OR email LIKE "*ard*" OR login LIKE "*ard*")))',
     );
   });
 
@@ -342,9 +343,9 @@ describe('listUsers', () => {
   it('escapes a quote in the search rather than ending the literal', () => {
     vi.mocked(findUsers).mockReturnValue(found([]));
 
-    listUsers({ search: 'say"hi"' });
+    listUsers({ search: 'say "hi"' });
 
-    expect(calledWith()?.query).toContain('"say\\"hi\\"","AND"');
+    expect(calledWith()?.query).toContain('"say \\"hi\\""');
   });
 
   it('escapes the provider filter too, not only the search', () => {
