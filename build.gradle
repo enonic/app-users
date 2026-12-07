@@ -57,7 +57,7 @@ app {
 // Download and pin the toolchain, so a clean checkout and CI build the same thing.
 node {
     download = true
-    version = '24.22.3'
+    version = '24.23.0'
     pnpmVersion = '10.34.9' // match packageManager in package.json
 }
 
