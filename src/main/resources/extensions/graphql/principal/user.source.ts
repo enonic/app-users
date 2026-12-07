@@ -87,6 +87,12 @@ const DEFAULT_COUNT = 50;
 const SEARCH_FIELDS = '_allText,displayName';
 
 /**
+ * What `_allText` holds of a user, named one by one: `LIKE` is a wildcard over the plain string, and
+ * `_allText` is indexed analyzed only. `login` is the node name, which is how it got in there.
+ */
+const INFIX_FIELDS = ['displayName', 'email', 'login'];
+
+/**
  * Sort expressions, with the node path breaking ties.
  * ! The tie-break is what makes paging sound: over a partial order, two users sharing a display name can
  * ! swap places between requests, and a row then appears on two pages or on none.
@@ -412,11 +418,11 @@ function queryExpression(
 ): string {
   const parts: string[] = [];
 
-  const needle = search?.trim();
-  if (needle != null && needle.length > 0) {
-    const args = `"${SEARCH_FIELDS}","${escapeQueryValue(needle)}","AND"`;
-    parts.push(`(fulltext(${args}) OR ngram(${args}))`);
-  }
+  // Every term has to match, in any field and any order, as the client-side sections read a query.
+  (search ?? '')
+    .split(/\s+/)
+    .filter((term) => term.length > 0)
+    .forEach((term) => parts.push(termExpression(term)));
 
   // Several providers are an OR of the same constraint, so the filter can tick more than one, as the
   // client-side filters of the other sections do.
@@ -435,6 +441,21 @@ function queryExpression(
   });
 
   return parts.join(' AND ');
+}
+
+// ! `LIKE` is the only match inside a word the index offers, and it folds case but not diacritics.
+// ! `fulltext` and `ngram` stay beside it because they do fold them, from a word's start.
+function termExpression(term: string): string {
+  const args = `"${SEARCH_FIELDS}","${escapeQueryValue(term)}","AND"`;
+  const pattern = `"*${escapeQueryValue(escapeWildcards(term))}*"`;
+  const infix = INFIX_FIELDS.map((field) => `${field} LIKE ${pattern}`).join(' OR ');
+
+  return `(fulltext(${args}) OR ngram(${args}) OR ${infix})`;
+}
+
+// A typed `*` or `?` is text, not a pattern; the backslash is the wildcard query's own escape.
+function escapeWildcards(value: string): string {
+  return value.replace(/[\\*?]/g, '\\$&');
 }
 
 function named(providers?: readonly string[]): readonly string[] {

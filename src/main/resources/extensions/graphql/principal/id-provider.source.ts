@@ -36,7 +36,7 @@ export type BoundApplication = {
 export type PrincipalSetSource = {
   idProvider: string;
   type: 'user' | 'group';
-  /** Free text narrowing the set, matched the way `findUsers` matches: `queryExpression` in `user.source.ts` writes by hand what `findPrincipals` builds. */
+  /** Free text narrowing the set. A searched user count is `countUsers` instead: `findPrincipals` matches from a word's start only. */
   search?: string;
 };
 
