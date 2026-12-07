@@ -20,8 +20,7 @@ describe("groups.page.toolbar.sorting.spec - Groups page: the toolbar with nothi
   const GROUP1_NAME = `group1-${SUFFIX}`;
   const GROUP2_NAME = `group2-${SUFFIX}`;
   const GROUP3_NAME = `group3-${SUFFIX}`;
-  // ! The search matches a word from its start and splits a name on punctuation, so 'test-group'
-  // ! would answer to 'group' by its second part. One word keeps this group out of that search.
+  // 'group' sits inside a word here: the search has to find it there, not only at a word's start.
   const TEST_GROUP_NAME = `testgroup-${SUFFIX}`;
   // Made in the editor, in the suite's own provider, while a search is in force.
   const GROUP4_NAME = `group4-${SUFFIX}`;
@@ -151,8 +150,8 @@ describe("groups.page.toolbar.sorting.spec - Groups page: the toolbar with nothi
   });
 
   // The search narrows the list before the order applies: the groups 'group' matches keep the order
-  // the Sort menu sets, and a group that has 'group' inside a word only is left out.
-  it("GIVEN a group named 'testgroup-...' has been created via the API WHEN 'group' has been typed in the search input THEN that group should not be listed AND the groups that match should keep the selected order", async () => {
+  // the Sort menu sets, and a group that has 'group' inside a word only is listed with them.
+  it("GIVEN a group named 'testgroup-...' has been created via the API WHEN 'group' has been typed in the search input THEN that group should be listed too AND the groups that match should keep the selected order", async () => {
     await settingsUtils.navigateToExtension(appConst.EXTENSIONS.GROUPS);
     let groupsPage = new GroupsPage();
     TEST_GROUP = await settingsUtils.createGroupViaApi(
@@ -162,17 +161,17 @@ describe("groups.page.toolbar.sorting.spec - Groups page: the toolbar with nothi
       }),
     );
     await groupsPage.waitForRowByDisplayNameDisplayed(TEST_GROUP_NAME);
-    // 1. 'group', entered as a term: the three groups stay, 'testgroup-...' goes.
+    // 1. 'group', entered as a term: the three groups stay, and so does 'testgroup-...'.
     await groupsPage.addSearchTerm('group');
-    await groupsPage.waitForRowByDisplayNameNotDisplayed(TEST_GROUP_NAME);
+    await groupsPage.waitForRowByDisplayNameDisplayed(TEST_GROUP_NAME);
     await groupsPage.waitForRowsInOrder([GROUP1_NAME, GROUP2_NAME, GROUP3_NAME], OWN_GROUP_NAMES);
     // 2. The search stays in force while the order changes, and the narrowed list follows it.
     await groupsPage.selectSortOrder(appConst.SORT_MENU_ITEM.DISPLAY_NAME_DESC);
     assert.deepEqual(await groupsPage.getSearchTerms(), ['group']);
     await groupsPage.waitForRowsInOrder([GROUP3_NAME, GROUP2_NAME, GROUP1_NAME], OWN_GROUP_NAMES);
     assert.ok(
-      !(await groupsPage.isRowByDisplayNameDisplayed(TEST_GROUP_NAME)),
-      "'testgroup-...' should stay out of the narrowed list whatever the order",
+      await groupsPage.isRowByDisplayNameDisplayed(TEST_GROUP_NAME),
+      "'testgroup-...' should stay in the narrowed list whatever the order",
     );
   });
 
@@ -180,9 +179,9 @@ describe("groups.page.toolbar.sorting.spec - Groups page: the toolbar with nothi
     await settingsUtils.navigateToExtension(appConst.EXTENSIONS.GROUPS);
     let groupsPage = new GroupsPage();
     await groupsPage.waitForRowByDisplayNameDisplayed(GROUP3_NAME);
-    // 1. Narrow the list to the groups that start with 'group'.
+    // 1. Narrow the list to the groups 'group' matches.
     await groupsPage.addSearchTerm('group');
-    await groupsPage.waitForRowByDisplayNameNotDisplayed(TEST_GROUP_NAME);
+    await groupsPage.waitForRowByDisplayNameDisplayed(TEST_GROUP_NAME);
     let countBefore = (await groupsPage.getGroupDisplayNames()).length;
     // 2. Create a fourth group in the editor, in the suite's own provider, with the search in force.
     await settingsUtils.createGroup(
@@ -201,8 +200,8 @@ describe("groups.page.toolbar.sorting.spec - Groups page: the toolbar with nothi
       OWN_GROUP_NAMES,
     );
     assert.ok(
-      !(await groupsPage.isRowByDisplayNameDisplayed(TEST_GROUP_NAME)),
-      "'testgroup-...' should still be out of the narrowed list",
+      await groupsPage.isRowByDisplayNameDisplayed(TEST_GROUP_NAME),
+      "'testgroup-...' should still be in the narrowed list",
     );
   });
 
