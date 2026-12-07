@@ -10,6 +10,7 @@ import {
 import { generator } from '../schema/generator';
 import { countPrincipals, listPrincipals, type PrincipalSetSource } from './id-provider.source';
 import type { PrincipalPage } from './principal.source';
+import { countUsers } from './user.source';
 
 // ? Lowercase values, against GraphQL habit: they mirror the platform's own discriminator, so the
 // ? wire shape is the one `Principal` from @enonic-types/core already describes and neither side
@@ -71,6 +72,14 @@ export const PrincipalDeletionType: GraphQLType = generator.createObjectType({
   },
 });
 
+// ? A searched user count goes through `findUsers`, as the list of users does: `findPrincipals` writes
+// ? its own expression, so the two could disagree.
+function totalOf(source: PrincipalSetSource): number {
+  return source.type === 'user' && source.search !== undefined
+    ? countUsers(source.idProvider, source.search)
+    : countPrincipals(source);
+}
+
 /**
  * A set of principals whose size and contents cost very different amounts.
  *
@@ -84,7 +93,7 @@ export const PrincipalSetType: GraphQLType = generator.createObjectType({
     total: {
       type: nonNull(GraphQLInt),
       description: 'Counted by the search itself, without fetching a single row.',
-      resolve: (env: { source: PrincipalSetSource }) => countPrincipals(env.source),
+      resolve: (env: { source: PrincipalSetSource }) => totalOf(env.source),
     },
     items: {
       type: nonNull(list(nonNull(PrincipalType))),

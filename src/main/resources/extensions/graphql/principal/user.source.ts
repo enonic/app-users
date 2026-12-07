@@ -131,6 +131,14 @@ export function listUsers({
 }
 
 /**
+ * How many of a provider's users a search matches, by the expression `listUsers` sends, which is what
+ * keeps the Users filter's counts and its rows in agreement. `count: 0` asks for the total alone.
+ */
+export function countUsers(idProvider: string, search: string): number {
+  return findUsers({ start: 0, count: 0, query: queryExpression(search, [idProvider]) }).total;
+}
+
+/**
  * Null for a key no user answers to, which is a legitimate answer rather than a failure.
  *
  * Two guards, because one is not enough:

@@ -22,6 +22,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   addPublicKey,
+  countUsers,
   createUser,
   escapeQueryValue,
   findUserByEmail,
@@ -368,6 +369,20 @@ describe('listUsers', () => {
     listUsers({});
 
     expect(calledWith()?.sort).toBe('displayName ASC, _path ASC');
+  });
+});
+
+describe('countUsers', () => {
+  it('asks for the total alone, under the expression the list sends', () => {
+    vi.mocked(findUsers).mockReturnValue(found([], 12));
+
+    expect(countUsers('ldap', 'alice')).toBe(12);
+    expect(calledWith()).toEqual({
+      start: 0,
+      count: 0,
+      query:
+        '(fulltext("_allText,displayName","alice","AND") OR ngram("_allText,displayName","alice","AND")) AND userStoreKey="ldap"',
+    });
   });
 });
 
