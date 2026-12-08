@@ -8,8 +8,8 @@ export function toServiceAccountRow(user: User, icon?: ReactNode): BrowseRow {
   return {
     key: user.key,
     title: user.displayName,
-    // The user name goes under the display name, not the key as a path — as on the Users screen.
-    subtitle: user.login,
+    // The email, or the user name without one — as on the Users screen.
+    subtitle: user.email || user.login,
     icon,
     // `su` and `anonymous` belong to the platform, not the operator.
     selectable: !isSystemUser(user.key),
