@@ -85,7 +85,10 @@ function DetailsPanelRoot({
   'data-component': componentName = DETAILS_PANEL_NAME,
 }: DetailsPanelProps) {
   return (
-    <div data-component={componentName} className="flex min-h-0 flex-col gap-5 overflow-auto p-10">
+    <div
+      data-component={componentName}
+      className="relative flex min-h-0 flex-col gap-5 overflow-auto p-10"
+    >
       {children}
     </div>
   );
