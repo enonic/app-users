@@ -265,6 +265,18 @@ describe('the fields of a user a remote system owns', () => {
     expect($userEditorErrors.get().email).toBe('users.dialog.emailRequired');
   });
 
+  it('pass a stored email the client rule refuses, until it is changed', () => {
+    receiveIdProviderNames(ok([{ key: 'system', displayName: 'System', mode: 'LOCAL' }]));
+
+    openUserEditorAt({ ...ALICE, email: '<a@b.c>' }, 'roles');
+
+    expect($userEditorErrors.get().email).toBeUndefined();
+
+    updateUserEditorForm({ email: '<b@b.c>' });
+
+    expect($userEditorErrors.get().email).toBe('users.dialog.emailInvalid');
+  });
+
   it('are left alone under MIXED too, where the users are the remote system’s', () => {
     openUserEditorAt(
       { ...ALICE, key: 'user:ldap:alice' as User['key'], email: undefined },

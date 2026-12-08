@@ -105,7 +105,10 @@ export const userEditorDialog = createStepDialogStore<
   titleKey: 'users.dialog.createTitle',
   initialForm: (payload) => initialUserForm(payload, createProvider()),
   validate: (form, { mode, entity }) =>
-    validateUserForm(form, mode, { remoteUser: isRemoteUser(entity, $idProviderModeByKey.get()) }),
+    validateUserForm(form, mode, {
+      remoteUser: isRemoteUser(entity, $idProviderModeByKey.get()),
+      storedEmail: entity?.email,
+    }),
   same: sameUserForm,
   next: nextUserForm,
   $external: $userEditorExternal,
