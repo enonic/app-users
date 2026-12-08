@@ -468,10 +468,10 @@ function searchExpression(search: string): string | undefined {
     .replace(PHRASE, (phrase, quoted: string) => (quoted.trim().length > 0 ? phrase : ' '))
     .trim();
   const phrases = needle.match(PHRASE) ?? [];
-  // A quote left without its pair is dropped, as the analyzed clauses drop it.
+  // A quote left without its pair ends a word, as it does for the analyzed clauses and the client.
   const fragments = needle
     .replace(PHRASE, ' ')
-    .replace(/"/g, '')
+    .replace(/"/g, ' ')
     .split(/\s+/)
     .filter((word) => word.length > 0)
     .map(fragmentExpression);
@@ -483,7 +483,8 @@ function searchExpression(search: string): string | undefined {
   const args = `"${SEARCH_FIELDS}","${escapeQueryValue(needle)}","AND"`;
   const analyzed = `fulltext(${args}) OR ngram(${args})`;
   // Phrases alone are what the analyzed clauses already ask.
-  if (fragments.length === 0) {
+  // ! A negated phrase is theirs alone too: required here, it would bring back the rows it excludes.
+  if (fragments.length === 0 || needle.includes('-"')) {
     return `(${analyzed})`;
   }
 

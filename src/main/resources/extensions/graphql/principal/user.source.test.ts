@@ -295,6 +295,27 @@ describe('listUsers', () => {
     );
   });
 
+  it('splits the fragments at a quote left open inside a word', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: 'nna"aria' });
+
+    expect(calledWith()?.query).toBe(
+      '(fulltext("_allText,displayName","nna\\"aria","AND") OR ngram("_allText,displayName","nna\\"aria","AND") OR ((displayName LIKE "*nna*" OR email LIKE "*nna*" OR login LIKE "*nna*") AND (displayName LIKE "*aria*" OR email LIKE "*aria*" OR login LIKE "*aria*")))',
+    );
+  });
+
+  // ! Required as a fragment arm, `-"anna maria"` brought back `Anna-Maria Berg`: the phrase and a hyphen.
+  it('leaves a negated phrase to the analyzed clauses alone', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: '-"anna maria" erg' });
+
+    expect(calledWith()?.query).toBe(
+      '(fulltext("_allText,displayName","-\\"anna maria\\" erg","AND") OR ngram("_allText,displayName","-\\"anna maria\\" erg","AND"))',
+    );
+  });
+
   it('ignores a phrase with nothing in it', () => {
     vi.mocked(findUsers).mockReturnValue(found([]));
 
