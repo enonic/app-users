@@ -9,13 +9,16 @@ describe('matchesEveryWord', () => {
     expect(matchesEveryWord('   ', fields)).toBe(true);
   });
 
-  it('matches a word from its start in any field, whatever the case', () => {
+  it('matches a fragment anywhere in a word of any field, whatever the case', () => {
     expect(matchesEveryWord('STAFF', fields)).toBe(true);
     expect(matchesEveryWord('ali', fields)).toBe(true);
+    expect(matchesEveryWord('lic', fields)).toBe(true);
+    expect(matchesEveryWord('ice', fields)).toBe(true);
   });
 
-  it('does not match inside a word, as the server does not', () => {
-    expect(matchesEveryWord('lic', fields)).toBe(false);
+  it('does not match a fragment no word holds, or one spanning two words', () => {
+    expect(matchesEveryWord('lix', fields)).toBe(false);
+    expect(matchesEveryWord('eward', fields)).toBe(false);
   });
 
   it('ignores diacritics on either side', () => {

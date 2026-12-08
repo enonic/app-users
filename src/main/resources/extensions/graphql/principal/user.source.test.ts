@@ -22,11 +22,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   addPublicKey,
+  countUsers,
   createUser,
   escapeQueryValue,
   findUserByEmail,
   getUser,
   listUserGroups,
+  listUserItems,
   listUserPublicKeys,
   listUserRoles,
   listUsers,
@@ -104,6 +106,10 @@ function role(key: string, displayName: string): Role {
 function found(hits: User[], total = hits.length) {
   return { total, count: hits.length, hits };
 }
+
+// What one typed term becomes: whole word or prefix, diacritics folded, or a fragment of a named field.
+const ALICE =
+  '(fulltext("_allText,displayName","alice","AND") OR ngram("_allText,displayName","alice","AND") OR displayName LIKE "*alice*" OR email LIKE "*alice*" OR login LIKE "*alice*")';
 
 /** The single argument `findUsers` was called with. */
 function calledWith() {
@@ -230,14 +236,32 @@ describe('listUsers', () => {
     expect(calledWith()?.query).toBe('');
   });
 
-  it('searches display name and all text, whole words or a typed prefix', () => {
+  it('searches a whole word, a typed prefix or a fragment inside the display name, email or login', () => {
     vi.mocked(findUsers).mockReturnValue(found([]));
 
     listUsers({ search: 'alice' });
 
+    expect(calledWith()?.query).toBe(ALICE);
+  });
+
+  // ! Whole to `fulltext` and `ngram`, or a quoted phrase and the `|` operator stop meaning anything.
+  it('sends the text whole to the analyzed clauses and needs every term as a fragment', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: ' lic | ard ' });
+
     expect(calledWith()?.query).toBe(
-      '(fulltext("_allText,displayName","alice","AND") OR ngram("_allText,displayName","alice","AND"))',
+      '(fulltext("_allText,displayName","lic | ard","AND") OR ngram("_allText,displayName","lic | ard","AND") OR ((displayName LIKE "*lic*" OR email LIKE "*lic*" OR login LIKE "*lic*") AND (displayName LIKE "*|*" OR email LIKE "*|*" OR login LIKE "*|*") AND (displayName LIKE "*ard*" OR email LIKE "*ard*" OR login LIKE "*ard*")))',
     );
+  });
+
+  // ! Unescaped, a typed `*` would match any run of characters and `?` any one.
+  it('reads a typed wildcard as text in the fragment match', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: 'a*b?c\\d' });
+
+    expect(calledWith()?.query).toContain('displayName LIKE "*a\\\\*b\\\\?c\\\\\\\\d*"');
   });
 
   it('ignores a blank search', () => {
@@ -287,9 +311,7 @@ describe('listUsers', () => {
 
     listUsers({ search: 'alice', idProviders: ['ldap'], excludeIdProviders: ['system'] });
 
-    expect(calledWith()?.query).toBe(
-      '(fulltext("_allText,displayName","alice","AND") OR ngram("_allText,displayName","alice","AND")) AND userStoreKey="ldap" AND userStoreKey!="system"',
-    );
+    expect(calledWith()?.query).toBe(`${ALICE} AND userStoreKey="ldap" AND userStoreKey!="system"`);
   });
 
   it('escapes an excluded provider like every other value', () => {
@@ -313,9 +335,7 @@ describe('listUsers', () => {
 
     listUsers({ search: 'alice', idProviders: ['ldap'] });
 
-    expect(calledWith()?.query).toBe(
-      '(fulltext("_allText,displayName","alice","AND") OR ngram("_allText,displayName","alice","AND")) AND userStoreKey="ldap"',
-    );
+    expect(calledWith()?.query).toBe(`${ALICE} AND userStoreKey="ldap"`);
   });
 
   // ! A typed quote used to be enough to break the query on app-users. It has to reach the parser as a
@@ -368,6 +388,36 @@ describe('listUsers', () => {
     listUsers({});
 
     expect(calledWith()?.sort).toBe('displayName ASC, _path ASC');
+  });
+});
+
+describe('countUsers', () => {
+  it('asks for the total alone, under the expression the list sends', () => {
+    vi.mocked(findUsers).mockReturnValue(found([], 12));
+
+    expect(countUsers('ldap', 'alice')).toBe(12);
+    expect(calledWith()).toEqual({
+      start: 0,
+      count: 0,
+      query: `${ALICE} AND userStoreKey="ldap"`,
+    });
+  });
+});
+
+describe('listUserItems', () => {
+  // ! The same expression as the count, or a set could count a user its page leaves out.
+  it('pages the users the count counts, ordered so the pages do not overlap', () => {
+    vi.mocked(findUsers).mockReturnValue(found([user('alice', 'Alice Ward')]));
+
+    expect(listUserItems('ldap', 'alice', 100, -1)).toEqual([
+      { key: 'user:system:alice', type: 'user', displayName: 'Alice Ward' },
+    ]);
+    expect(calledWith()).toEqual({
+      start: 100,
+      count: -1,
+      query: `${ALICE} AND userStoreKey="ldap"`,
+      sort: 'displayName ASC, _path ASC',
+    });
   });
 });
 

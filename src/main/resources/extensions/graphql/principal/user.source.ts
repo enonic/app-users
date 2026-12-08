@@ -87,6 +87,12 @@ const DEFAULT_COUNT = 50;
 const SEARCH_FIELDS = '_allText,displayName';
 
 /**
+ * What `_allText` holds of a user, named one by one: `LIKE` is a wildcard over the plain string, and
+ * `_allText` is indexed analyzed only. `login` is the node name, which is how it got in there.
+ */
+const INFIX_FIELDS = ['displayName', 'email', 'login'];
+
+/**
  * Sort expressions, with the node path breaking ties.
  * ! The tie-break is what makes paging sound: over a partial order, two users sharing a display name can
  * ! swap places between requests, and a row then appears on two pages or on none.
@@ -128,6 +134,29 @@ export function listUsers({
   });
 
   return { total, hits };
+}
+
+/**
+ * How many of a provider's users a search matches, by the expression `listUsers` sends, which is what
+ * keeps the Users filter's counts and its rows in agreement. `count: 0` asks for the total alone.
+ */
+export function countUsers(idProvider: string, search: string): number {
+  return findUsers({ start: 0, count: 0, query: queryExpression(search, [idProvider]) }).total;
+}
+
+/** A page of the users `countUsers` counts. Ordered, since paging is sound only over a total order. */
+export function listUserItems(
+  idProvider: string,
+  search: string,
+  start: number,
+  count: number,
+): PrincipalItem[] {
+  return findUsers({
+    start,
+    count,
+    query: queryExpression(search, [idProvider]),
+    sort: SORT_EXPRESSIONS.displayNameAsc,
+  }).hits.map(toPrincipalItem);
 }
 
 /**
@@ -406,8 +435,7 @@ function queryExpression(
 
   const needle = search?.trim();
   if (needle != null && needle.length > 0) {
-    const args = `"${SEARCH_FIELDS}","${escapeQueryValue(needle)}","AND"`;
-    parts.push(`(fulltext(${args}) OR ngram(${args}))`);
+    parts.push(searchExpression(needle));
   }
 
   // Several providers are an OR of the same constraint, so the filter can tick more than one, as the
@@ -427,6 +455,31 @@ function queryExpression(
   });
 
   return parts.join(' AND ');
+}
+
+// ! `fulltext` and `ngram` take the text whole, so a quoted phrase and the `|` and `-` operators keep
+// ! their meaning. `LIKE` is the only match inside a word, case-blind but not diacritic-blind, and it
+// ! reads a whole stored value: it takes one term at a time, every one of them required.
+function searchExpression(needle: string): string {
+  const args = `"${SEARCH_FIELDS}","${escapeQueryValue(needle)}","AND"`;
+  const terms = needle.split(/\s+/);
+  const infix =
+    terms.length === 1
+      ? fragmentExpression(needle)
+      : `(${terms.map((term) => `(${fragmentExpression(term)})`).join(' AND ')})`;
+
+  return `(fulltext(${args}) OR ngram(${args}) OR ${infix})`;
+}
+
+function fragmentExpression(term: string): string {
+  const pattern = `"*${escapeQueryValue(escapeWildcards(term))}*"`;
+
+  return INFIX_FIELDS.map((field) => `${field} LIKE ${pattern}`).join(' OR ');
+}
+
+// A typed `*` or `?` is text, not a pattern; the backslash is the wildcard query's own escape.
+function escapeWildcards(value: string): string {
+  return value.replace(/[\\*?]/g, '\\$&');
 }
 
 function named(providers?: readonly string[]): readonly string[] {
