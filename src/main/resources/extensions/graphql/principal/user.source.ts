@@ -433,9 +433,9 @@ function queryExpression(
 ): string {
   const parts: string[] = [];
 
-  const needle = search?.trim();
-  if (needle != null && needle.length > 0) {
-    parts.push(searchExpression(needle));
+  const searched = searchExpression(search ?? '');
+  if (searched !== undefined) {
+    parts.push(searched);
   }
 
   // Several providers are an OR of the same constraint, so the filter can tick more than one, as the
@@ -457,18 +457,43 @@ function queryExpression(
   return parts.join(' AND ');
 }
 
-// ! `fulltext` and `ngram` take the text whole, so a quoted phrase and the `|` and `-` operators keep
-// ! their meaning. `LIKE` is the only match inside a word, case-blind but not diacritic-blind, and it
-// ! reads a whole stored value: it takes one term at a time, every one of them required.
-function searchExpression(needle: string): string {
-  const args = `"${SEARCH_FIELDS}","${escapeQueryValue(needle)}","AND"`;
-  const terms = needle.split(/\s+/);
-  const infix =
-    terms.length === 1
-      ? fragmentExpression(needle)
-      : `(${terms.map((term) => `(${fragmentExpression(term)})`).join(' AND ')})`;
+const PHRASE = /"([^"]*)"/g;
 
-  return `(fulltext(${args}) OR ngram(${args}) OR ${infix})`;
+// ! `fulltext` and `ngram` take the text whole, so a quoted phrase and the `|` and `-` operators keep
+// ! their meaning. `LIKE` is the only match inside a word, case-blind but not diacritic-blind: every
+// ! unquoted word is required as one, and a phrase beside them through `ngram`, which `LIKE` cannot read.
+function searchExpression(search: string): string | undefined {
+  // An empty phrase matches nothing in the analyzed clauses, so it never reaches them.
+  const needle = search
+    .replace(PHRASE, (phrase, quoted: string) => (quoted.trim().length > 0 ? phrase : ' '))
+    .trim();
+  const phrases = needle.match(PHRASE) ?? [];
+  // A quote left without its pair is dropped, as the analyzed clauses drop it.
+  const fragments = needle
+    .replace(PHRASE, ' ')
+    .replace(/"/g, '')
+    .split(/\s+/)
+    .filter((word) => word.length > 0)
+    .map(fragmentExpression);
+
+  if (phrases.length + fragments.length === 0) {
+    return undefined;
+  }
+
+  const args = `"${SEARCH_FIELDS}","${escapeQueryValue(needle)}","AND"`;
+  const analyzed = `fulltext(${args}) OR ngram(${args})`;
+  // Phrases alone are what the analyzed clauses already ask.
+  if (fragments.length === 0) {
+    return `(${analyzed})`;
+  }
+
+  const required = [
+    ...phrases.map((phrase) => `ngram("${SEARCH_FIELDS}","${escapeQueryValue(phrase)}","AND")`),
+    ...fragments.map((fragment) => `(${fragment})`),
+  ];
+  const infix = required.length === 1 ? fragments[0] : `(${required.join(' AND ')})`;
+
+  return `(${analyzed} OR ${infix})`;
 }
 
 function fragmentExpression(term: string): string {
