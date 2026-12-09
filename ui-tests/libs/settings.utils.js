@@ -949,7 +949,7 @@ module.exports = {
     section,
     { readOnly = false, ms = appConst.TIMEOUT.MEDIUM } = {},
   ) {
-    const appBarTitle = `//header//h2[text()='${section}']`;
+    const appBarTitle = `//header[@data-component='AppBar']//h1[text()='${section}']`;
     await this.waitForElementDisplayed(appBarTitle, ms);
 
     // Light DOM: the shadow host of the section's mount, the SectionMount element itself. Inactive

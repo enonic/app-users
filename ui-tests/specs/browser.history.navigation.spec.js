@@ -16,7 +16,6 @@ describe("browser.history.navigation.spec - the browser's Back and Forward move 
   const ROLES = appConst.EXTENSIONS.ROLES;
   const SERVICE_ACCOUNTS = appConst.EXTENSIONS.SERVICE_ACCOUNTS;
   const GROUPS = appConst.EXTENSIONS.GROUPS;
-  const FIRST_SECTION = appConst.EXTENSIONS.APPLICATIONS;
   const SUPER_USER = appConst.systemUsersDisplayName.SUPER_USER;
   const SUPER_USER_KEY = ServiceAccountsPage.serviceAccountKey('su');
   // The url with 'Super User' selected in 'Service Accounts'.
@@ -39,11 +38,11 @@ describe("browser.history.navigation.spec - the browser's Back and Forward move 
     await new ServiceAccountsPage().waitForRowHighlighted(SUPER_USER_KEY);
   }
 
-  it("GIVEN 'Roles', 'Service Accounts' with an item selected and 'Groups' have been opened in turn WHEN Back has been pressed THEN each step should be undone in reverse order: the item in 'Service Accounts', 'Roles', the section the app opened on", async () => {
+  it("GIVEN 'Roles', 'Service Accounts' with an item selected and 'Groups' have been opened in turn WHEN Back has been pressed THEN each step should be undone in reverse order: the item in 'Service Accounts', 'Roles'", async () => {
     let menuSectionsRail = new MenuSectionsRail();
     let serviceAccountsPage = new ServiceAccountsPage();
     let browser = settingsUtils.getBrowser();
-    // 1. Walk: the first section (opened by default) → Roles → Service Accounts, 'Super User'
+    // 1. Walk: Roles → Service Accounts, 'Super User'
     //    selected → Groups.
     await settingsUtils.navigateToSettingsApp('su', 'password', ROLES);
     await menuSectionsRail.clickOnSectionButton(SERVICE_ACCOUNTS);
@@ -62,21 +61,15 @@ describe("browser.history.navigation.spec - the browser's Back and Forward move 
     // 3. Back: 'Roles'.
     await browser.back();
     await assertSectionIsShown(ROLES);
-    // 4. Back: the section the app opened on.
-    await browser.back();
-    await assertSectionIsShown(FIRST_SECTION);
   });
 
-  it("GIVEN Back has been pressed down to the first section WHEN Forward has been pressed THEN each step should be redone: 'Roles', the item in 'Service Accounts', 'Groups'", async () => {
+  it("GIVEN Back has been pressed down to 'Roles' WHEN Forward has been pressed THEN each step should be redone: the item in 'Service Accounts', 'Groups'", async () => {
     let browser = settingsUtils.getBrowser();
-    // 1. Forward: 'Roles'.
-    await browser.forward();
-    await assertSectionIsShown(ROLES);
-    // 2. Forward: 'Service Accounts' with the item selected again.
+    // 1. Forward: 'Service Accounts' with the item selected again.
     await browser.forward();
     await assertSectionIsShown(SERVICE_ACCOUNTS, ITEM_URL);
     await assertSuperUserIsSelected();
-    // 3. Forward: 'Groups'.
+    // 2. Forward: 'Groups'.
     await browser.forward();
     await assertSectionIsShown(GROUPS);
   });
@@ -88,11 +81,7 @@ describe("browser.history.navigation.spec - the browser's Back and Forward move 
     const mounts = await appShell.getSectionMounts();
     const shown = mounts.filter((mount) => mount.displayed).map((mount) => mount.section);
     assert.deepEqual(shown, [appConst.SECTION_ID.GROUPS]);
-    for (const sectionId of [
-      appConst.SECTION_ID.APPLICATIONS,
-      appConst.SECTION_ID.ROLES,
-      appConst.SECTION_ID.SERVICE_ACCOUNTS,
-    ]) {
+    for (const sectionId of [appConst.SECTION_ID.ROLES, appConst.SECTION_ID.SERVICE_ACCOUNTS]) {
       assert.deepEqual(await appShell.getSectionMount(sectionId), {
         section: sectionId,
         active: false,

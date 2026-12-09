@@ -7,6 +7,10 @@ const appConst = require('../libs/app_const');
 // Vertical rail on the left side of the Settings app: one link per section.
 // Links are `<a href="#/<section>" aria-label="<Section>" data-section="<app>:<section>">`,
 // the current one carries `data-status="active"` and `aria-current="page"`.
+//
+// The same list holds the shell's own `SectionRailHome` link, which is active while no section is
+// shown. It is app-settings' to test: here a section link is always located by `data-section`, so
+// that link is never taken for one.
 const SECTION = Object.freeze({
   APPLICATIONS: 'Applications',
   SERVICE_ACCOUNTS: 'Service Accounts',
@@ -18,9 +22,9 @@ const SECTION = Object.freeze({
 
 const XPATH = {
   container: "//nav[@data-component='SectionRail']",
-  title: "//nav[@data-component='SectionRail']//h1",
   sectionButtons: "//nav[@data-component='SectionRail']//ul//a[@data-section]",
-  activeSectionButton: "//nav[@data-component='SectionRail']//ul//a[@data-status='active']",
+  activeSectionButton:
+    "//nav[@data-component='SectionRail']//ul//a[@data-section and @data-status='active']",
   sectionButtonByLabel: (label) =>
     `//nav[@data-component='SectionRail']//ul//a[@aria-label='${label}']`,
 };
@@ -190,11 +194,6 @@ class MenuSectionsRail extends Page {
         err,
       );
     }
-  }
-
-  // Text of the vertical heading in the rail ("Settings").
-  getRailTitle() {
-    return this.getText(XPATH.title);
   }
 }
 
