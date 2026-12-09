@@ -153,6 +153,39 @@ describe('validateUserForm', () => {
     );
   });
 
+  // XP stores forms the client rule refuses; such a user must still be editable.
+  it('leaves an untouched stored email alone while editing', () => {
+    const storedEmail = '<a@b.c>';
+
+    expect(
+      validateUserForm(form({ email: storedEmail }), 'edit', { storedEmail }).email,
+    ).toBeUndefined();
+    expect(
+      validateUserForm(form({ email: ` ${storedEmail} ` }), 'edit', { storedEmail }).email,
+    ).toBeUndefined();
+  });
+
+  it.each(['"a"@b.c', '<A@b.c>', 'alice@'])(
+    'refuses %s once the stored email is changed to it',
+    (email) => {
+      expect(validateUserForm(form({ email }), 'edit', { storedEmail: '<a@b.c>' }).email).toBe(
+        'users.dialog.emailInvalid',
+      );
+    },
+  );
+
+  it('still requires an email when the stored one is empty', () => {
+    expect(validateUserForm(form({ email: '' }), 'edit', { storedEmail: '' }).email).toBe(
+      'users.dialog.emailRequired',
+    );
+  });
+
+  it('refuses the same form on a new user, which has no stored email', () => {
+    expect(validateUserForm(form({ email: '<a@b.c>' }), 'create').email).toBe(
+      'users.dialog.emailInvalid',
+    );
+  });
+
   it('requires a provider only while creating, because the key carries it', () => {
     expect(validateUserForm(form({ idProvider: '' }), 'create').idProvider).toBe(
       'users.dialog.idProviderRequired',

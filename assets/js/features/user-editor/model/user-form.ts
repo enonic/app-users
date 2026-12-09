@@ -129,12 +129,14 @@ export type UserFormContext = {
    * could never be seen or fixed — and a membership edit must still save.
    */
   remoteUser?: boolean;
+  /** The email the server holds. XP stores forms `isEmailAddress` refuses, so an untouched one passes. */
+  storedEmail?: string;
 };
 
 export function validateUserForm(
   form: UserForm,
   mode: StepDialogMode,
-  { remoteUser = false }: UserFormContext = {},
+  { remoteUser = false, storedEmail }: UserFormContext = {},
 ): UserFormErrors {
   const errors: UserFormErrors = {};
 
@@ -157,7 +159,7 @@ export function validateUserForm(
     const email = form.email.trim();
     if (email.length === 0) {
       errors.email = 'users.dialog.emailRequired';
-    } else if (!isEmailAddress(email)) {
+    } else if (email !== storedEmail?.trim() && !isEmailAddress(email)) {
       errors.email = 'users.dialog.emailInvalid';
     }
   }
