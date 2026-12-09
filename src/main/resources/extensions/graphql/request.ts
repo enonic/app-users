@@ -16,8 +16,6 @@ type GraphQlOperation = {
   variables?: Record<string, unknown>;
 };
 
-// ~8× the largest normal request: a Select-all delete of ~200 loaded rows, ~8 kB.
-export const MAX_BODY_LENGTH = 65536;
 export const MAX_ALIASES = 0;
 
 /**
@@ -31,9 +29,6 @@ export const MAX_ALIASES = 0;
 export function handleGraphQlRequest(request: GraphQlRequest): GraphQlResponse {
   if (!request.body) {
     return badRequest('Request body is missing');
-  }
-  if (request.body.length > MAX_BODY_LENGTH) {
-    return refused(413, 'Request body is too large');
   }
 
   let operation: unknown;
@@ -74,9 +69,5 @@ function isGraphQlOperation(value: unknown): value is GraphQlOperation {
 }
 
 function badRequest(message: string): GraphQlResponse {
-  return refused(400, message);
-}
-
-function refused(status: number, message: string): GraphQlResponse {
-  return { status, contentType: 'application/json', body: { message } };
+  return { status: 400, contentType: 'application/json', body: { message } };
 }
