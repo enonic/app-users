@@ -264,6 +264,74 @@ describe('listUsers', () => {
     expect(calledWith()?.query).toContain('displayName LIKE "*a\\\\*b\\\\?c\\\\\\\\d*"');
   });
 
+  it('leaves a quoted phrase to the analyzed clauses, which read it whole', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: '"anna maria"' });
+
+    expect(calledWith()?.query).toBe(
+      '(fulltext("_allText,displayName","\\"anna maria\\"","AND") OR ngram("_allText,displayName","\\"anna maria\\"","AND"))',
+    );
+  });
+
+  // ! Split on whitespace, the phrase became `LIKE "*\"anna*"`, which nothing matches: the fragment was lost.
+  it('needs the phrase and every unquoted word as a fragment when the two are mixed', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: 'nna "maria berg" erg' });
+
+    expect(calledWith()?.query).toBe(
+      '(fulltext("_allText,displayName","nna \\"maria berg\\" erg","AND") OR ngram("_allText,displayName","nna \\"maria berg\\" erg","AND") OR (ngram("_allText,displayName","\\"maria berg\\"","AND") AND (displayName LIKE "*nna*" OR email LIKE "*nna*" OR login LIKE "*nna*") AND (displayName LIKE "*erg*" OR email LIKE "*erg*" OR login LIKE "*erg*")))',
+    );
+  });
+
+  it('drops a quote left open from the fragments, as the analyzed clauses drop it', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: '"nna aria' });
+
+    expect(calledWith()?.query).toBe(
+      '(fulltext("_allText,displayName","\\"nna aria","AND") OR ngram("_allText,displayName","\\"nna aria","AND") OR ((displayName LIKE "*nna*" OR email LIKE "*nna*" OR login LIKE "*nna*") AND (displayName LIKE "*aria*" OR email LIKE "*aria*" OR login LIKE "*aria*")))',
+    );
+  });
+
+  it('splits the fragments at a quote left open inside a word', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: 'nna"aria' });
+
+    expect(calledWith()?.query).toBe(
+      '(fulltext("_allText,displayName","nna\\"aria","AND") OR ngram("_allText,displayName","nna\\"aria","AND") OR ((displayName LIKE "*nna*" OR email LIKE "*nna*" OR login LIKE "*nna*") AND (displayName LIKE "*aria*" OR email LIKE "*aria*" OR login LIKE "*aria*")))',
+    );
+  });
+
+  // ! Required as a fragment arm, `-"anna maria"` brought back `Anna-Maria Berg`: the phrase and a hyphen.
+  it('leaves a negated phrase to the analyzed clauses alone', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: '-"anna maria" erg' });
+
+    expect(calledWith()?.query).toBe(
+      '(fulltext("_allText,displayName","-\\"anna maria\\" erg","AND") OR ngram("_allText,displayName","-\\"anna maria\\" erg","AND"))',
+    );
+  });
+
+  it('ignores a phrase with nothing in it', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: '"" alice " "' });
+
+    expect(calledWith()?.query).toBe(ALICE);
+  });
+
+  it('searches with no constraint when empty phrases are all there is', () => {
+    vi.mocked(findUsers).mockReturnValue(found([]));
+
+    listUsers({ search: ' "" ' });
+
+    expect(calledWith()?.query).toBe('');
+  });
+
   it('ignores a blank search', () => {
     vi.mocked(findUsers).mockReturnValue(found([]));
 
