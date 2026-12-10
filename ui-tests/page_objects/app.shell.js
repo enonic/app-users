@@ -6,7 +6,7 @@ const assert = require('node:assert');
 // title, and one SectionMount per section visited - the visible one carries data-status='active',
 // the others stay mounted in a wrapper with display: none.
 const XPATH = {
-  appBarTitle: "//header[@data-component='AppBar']//h2",
+  appBarTitle: "//header[@data-component='AppBar']//h1",
   themeSwitcher: "//header[@data-component='AppBar']//button[@data-component='ThemeSwitcher']",
 };
 

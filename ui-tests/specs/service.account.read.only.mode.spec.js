@@ -164,12 +164,11 @@ describe("service.account.read.only.mode.spec -an account that may open the User
     await settingsUtils.saveScreenshot('sections_read_only_by_url');
   });
 
-  // A path no section answers to goes to the first one, and to this account 'applications' is such
-  // a path.
-  it("GIVEN the account is logged in WHEN the direct link to 'Applications' has been opened THEN the section should not be mounted AND the first section should be opened instead", async () => {
+  // To this account 'applications' is a path no section answers to. Where the shell goes instead is
+  // its own to decide and app-settings' to test; here only that the section stays closed.
+  it("GIVEN the account is logged in WHEN the direct link to 'Applications' has been opened THEN the section should not be listed in the rail AND should not be mounted", async () => {
     const menuSectionsRail = await settingsUtils.openSectionByUrl(appConst.EXTENSIONS.APPLICATIONS);
-    await menuSectionsRail.waitForSectionActive(USERS_SECTIONS[0]);
-    await assertSectionIsReadOnly(USERS_SECTIONS[0]);
+    await menuSectionsRail.waitForSectionButtonDisplayed(USERS_SECTIONS[0]);
     await settingsUtils.saveScreenshot('applications_link_read_only_account');
     await menuSectionsRail.waitForSectionButtonNotDisplayed(appConst.EXTENSIONS.APPLICATIONS);
     const mounts = await settingsUtils.getBrowser().$$(APPLICATIONS_MOUNT);
