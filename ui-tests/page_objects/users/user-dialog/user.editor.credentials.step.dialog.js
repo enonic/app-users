@@ -37,6 +37,9 @@ const css = {
   removePublicKeyButton: (label) =>
     `${DIALOG} [data-registry-id='credentials'] button[aria-label='Remove the key ${label}']`,
   keepPublicKeyButton: `${DIALOG} [data-registry-id='credentials'] button[data-component='Button'][aria-label='Keep']`,
+  // 'Disable sign-in' - the one checkbox of the step. The label takes the click, the input the state.
+  disableSignInCheckbox: `${DIALOG} [data-registry-id='credentials'] [data-component='Checkbox'] input`,
+  disableSignInCheckboxLabel: `${DIALOG} [data-registry-id='credentials'] [data-component='Checkbox'] label`,
 };
 
 // The line under the Password label (getPasswordNotice), by state.
@@ -402,6 +405,32 @@ class UserEditorCredentialStepDialog extends UserEditorStepDialog {
 
   isKeepPublicKeyButtonDisplayed() {
     return this.isElementDisplayed(css.keepPublicKeyButton);
+  }
+
+  // Disable sign-in
+
+  // Toggles 'Disable sign-in': ticked, the user cannot sign in whatever credentials it has.
+  async clickOnDisableSignInCheckbox() {
+    try {
+      await this.waitForElementDisplayed(css.disableSignInCheckboxLabel);
+      await this.clickOnElement(css.disableSignInCheckboxLabel);
+      return await this.waitForRender();
+    } catch (err) {
+      await this.handleError(
+        "Credentials step - 'Disable sign-in' checkbox",
+        'err_disable_sign_in_checkbox',
+        err,
+      );
+    }
+  }
+
+  async isDisableSignInChecked() {
+    const checked = await this.getAttribute(css.disableSignInCheckbox, 'aria-checked');
+    return checked === 'true';
+  }
+
+  isDisableSignInCheckboxDisplayed() {
+    return this.isElementDisplayed(css.disableSignInCheckboxLabel);
   }
 
   // Flows

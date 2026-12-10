@@ -1,4 +1,5 @@
 const Page = require('./page');
+const appConst = require('../libs/app_const');
 
 class LoginPage extends Page {
   get usernameInput() {
@@ -11,6 +12,24 @@ class LoginPage extends Page {
 
   get loginButton() {
     return `button[id^='login-button']`;
+  }
+
+  // Located by its text: the message has no id of its own.
+  get loginFailedMessage() {
+    return `//*[text()='Login failed!']`;
+  }
+
+  // The message a refused login leaves under the form.
+  async waitForLoginFailedMessage(ms = appConst.TIMEOUT.MEDIUM) {
+    try {
+      await this.waitForElementDisplayed(this.loginFailedMessage, ms);
+    } catch (err) {
+      await this.handleError(
+        "Login page - 'Login failed!' should be displayed",
+        'err_login_failed_message',
+        err,
+      );
+    }
   }
 
   async typeUserName(userName) {
