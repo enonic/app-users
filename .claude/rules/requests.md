@@ -31,6 +31,9 @@ decided.
   are schema root fields — the guest bootstraps from them.
 - Queries are built on the server: no variable ever carries a raw query or sort expression; escape
   every interpolated value.
+- **The endpoint refuses any alias** with 400 (`MAX_ALIASES` in `extensions/graphql/request.ts`): the
+  client sends none, and an alias is how one document repeats a resolver. A client document that
+  needs one raises the constant on purpose — it is not a bug to work around with a second endpoint.
 - Never log or echo secrets: passwords, keys, tokens.
 - ID-provider writes (`modifyIdProvider`, `deleteIdProviders`, ACL, mode) have no `lib-auth`
   equivalent — they go through `/lib/auth`, which binds the java beans under
