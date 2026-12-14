@@ -34,6 +34,7 @@ const FIELD = Object.freeze({
   TYPE: 'Type',
   EMAIL: 'Email',
   PASSWORD: 'Password',
+  SIGN_IN: 'Sign-in',
 });
 
 const BUTTON = Object.freeze({
@@ -44,6 +45,7 @@ const BUTTON = Object.freeze({
 });
 
 const PASSWORD = Object.freeze({ SET: 'Set', NOT_SET: 'Not set' });
+const SIGN_IN = Object.freeze({ ENABLED: 'Enabled', DISABLED: 'Disabled' });
 
 class ServiceAccountDetails extends DetailsPanel {
   constructor() {
@@ -73,6 +75,10 @@ class ServiceAccountDetails extends DetailsPanel {
 
   static get PASSWORD() {
     return PASSWORD;
+  }
+
+  static get SIGN_IN() {
+    return SIGN_IN;
   }
 
   // The login shown under the display name
@@ -114,6 +120,18 @@ class ServiceAccountDetails extends DetailsPanel {
   // Waits for the Password field to read 'Set' or 'Not set' (ServiceAccountDetails.PASSWORD.*).
   waitForPassword(expected, ms = appConst.TIMEOUT.MEDIUM) {
     return this.waitForFieldValue(SECTION.CREDENTIALS, FIELD.PASSWORD, expected, ms);
+  }
+
+  // 'Enabled' or 'Disabled' (ServiceAccountDetails.SIGN_IN.*); undefined for a built-in account,
+  // which has no such field.
+  getSignIn() {
+    return this.getFieldValue(SECTION.CREDENTIALS, FIELD.SIGN_IN);
+  }
+
+  // Waits for the Sign-in field to read 'Enabled' or 'Disabled' - the panel re-reads the account
+  // after a save.
+  waitForSignIn(expected, ms = appConst.TIMEOUT.MEDIUM) {
+    return this.waitForFieldValue(SECTION.CREDENTIALS, FIELD.SIGN_IN, expected, ms);
   }
 
   // The public keys as [{ title, subtitle }]: the key's label ('Unlabelled key' when it has none)

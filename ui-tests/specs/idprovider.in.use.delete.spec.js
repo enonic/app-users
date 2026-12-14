@@ -30,10 +30,12 @@ describe('idprovider.in.use.delete.spec - an ID provider in use by a user cannot
     // 1. Create a new ID provider in the editor (not via the API).
     await settingsUtils.createIdProvider(ID_PROVIDER);
     let idProvidersPage = new IdProvidersPage();
+    await idProvidersPage.pause(1000);
     // 2. Select the new ID provider: Delete gets enabled.
     await idProvidersPage.clickOnRowByDisplayName(ID_PROVIDER.displayName);
     await idProvidersPage.waitForDeleteButtonEnabled();
     // 3. Verify that New button is enabled.
+    await settingsUtils.saveScreenshot('id_provider_created');
     await idProvidersPage.waitForNewButtonEnabled();
   });
 
