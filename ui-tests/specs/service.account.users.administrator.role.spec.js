@@ -161,6 +161,14 @@ describe("service.account.users.administrator.role.spec - an account with 'Users
     );
     // 4. The section is still readable: the ID provider made above can be selected.
     await page.clickOnRowByDisplayName(ID_PROVIDER.displayName);
+    // 5. The row menu is the toolbar's actions over one row, so it has none to offer either: a right
+    //    click opens no menu. The pause is what a menu would need to appear.
+    await page.rightClickOnRowByDisplayName(ID_PROVIDER.displayName);
+    await page.pause(500);
+    assert.ok(
+      !(await page.isContextMenuDisplayed()),
+      "'ID Providers' - the context menu should not be opened for 'Users Administrator'",
+    );
   });
 
   // Everything made here is deleted by SU, the members of the ID provider before the provider - one

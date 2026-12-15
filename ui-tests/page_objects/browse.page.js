@@ -1064,6 +1064,22 @@ class BrowsePage extends SectionPage {
     }
   }
 
+  // Right-clicks the row and waits for nothing: for a section in managed mode, where the menu has
+  // no action to offer and must not open. openContextMenu() is the one that expects it.
+  async rightClickOnRowByDisplayName(displayName) {
+    try {
+      const row = await this.waitForRowByDisplayNameDisplayed(displayName);
+      await row.click({ button: 'right' });
+      return await this.waitForRender();
+    } catch (err) {
+      await this.handleError(
+        `${this.pageName} - right click on the row '${displayName}'`,
+        'err_browse_right_click',
+        err,
+      );
+    }
+  }
+
   isContextMenuDisplayed() {
     return this.isElementDisplayed(this.css.contextMenu);
   }

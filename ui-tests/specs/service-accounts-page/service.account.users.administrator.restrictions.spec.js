@@ -6,13 +6,11 @@ const settingsUtils = require('../../libs/settings.utils');
 const appConst = require('../../libs/app_const');
 const assert = require('node:assert');
 const userItemsBuilder = require('../../libs/users.items.builder');
-const MenuSectionsRail = require('../../page_objects/menu.sections.rail');
-const IdProvidersPage = require('../../page_objects/providers/id.providers.page');
 const ServiceAccountsPage = require('../../page_objects/service-accounts/service.accounts.page');
 const ServiceAccountDetails = require('../../page_objects/service-accounts/service.account.details');
 const ServiceAccountEditorRolesStepDialog = require('../../page_objects/service-accounts/service-account-dialog/service.account.editor.roles.step.dialog');
 
-describe("service.account.users.administrator.restrictions.spec - what 'Users Administrator' does not reach: an account holding it cannot grant itself 'Administrator', the role is greyed in the picker, and cannot create an ID provider, the section has no 'New' for it", function () {
+describe("service.account.users.administrator.restrictions.spec - what 'Users Administrator' does not reach: an account holding it cannot grant itself 'Administrator', the role is greyed in the picker and a click on it stages nothing", function () {
   this.timeout(appConst.SUITE_TIMEOUT);
   if (typeof browser === 'undefined') {
     webDriverHelper.setupBrowser();
@@ -67,7 +65,10 @@ describe("service.account.users.administrator.restrictions.spec - what 'Users Ad
     const usersAdministrator = options.find(
       ({ displayName }) => displayName === USERS_ADMINISTRATOR,
     );
-    assert.ok(administrator.disabled, `'${ADMINISTRATOR}' should be disabled in the list`);
+    assert.ok(
+      administrator !== undefined && administrator.disabled,
+      `'${ADMINISTRATOR}' should be offered disabled`,
+    );
     assert.ok(!administrator.checked, `'${ADMINISTRATOR}' should be unticked`);
     assert.ok(
       usersAdministrator !== undefined && !usersAdministrator.disabled,
@@ -76,9 +77,12 @@ describe("service.account.users.administrator.restrictions.spec - what 'Users Ad
     assert.ok(usersAdministrator.checked, `'${USERS_ADMINISTRATOR}' should be ticked`);
     // 4. A click on the greyed option changes nothing: it stays unticked.
     await combobox.clickOnOptionByDisplayName(ADMINISTRATOR);
+    await combobox.waitForOptionChecked(ADMINISTRATOR, false);
+    // The picker offers Apply only while a tick is staged, so its absence is what shows that the
+    // click staged nothing.
     assert.ok(
-      !(await combobox.isOptionChecked(ADMINISTRATOR)),
-      `'${ADMINISTRATOR}' should stay unticked after the click`,
+      !(await combobox.isApplyButtonDisplayed()),
+      `Apply should not be offered: the click on '${ADMINISTRATOR}' staged nothing`,
     );
     // 5. Close the popup: the picked roles are the two the step opened with, and there is still
     //    nothing to save.
@@ -91,31 +95,6 @@ describe("service.account.users.administrator.restrictions.spec - what 'Users Ad
     await rolesStep.clickOnCancelButton();
     await rolesStep.waitForClosed();
     assert.deepEqual((await serviceAccountDetails.getRoles()).toSorted(), ROLES.toSorted());
-  });
-
-  // The toolbar is not greyed for 'Users Administrator' in this section - it is not there: the
-  // 'Managed by administrators' banner stands in its place, so there is no 'New' to click.
-  it("GIVEN the account is logged in WHEN 'ID Providers' section has been opened THEN 'New' button should not be available AND 'Managed by administrators' banner should be displayed", async () => {
-    const section = appConst.EXTENSIONS.ID_PROVIDERS;
-    let idProvidersPage = new IdProvidersPage();
-    await settingsUtils.navigateToSettingsApp(SERVICE_ACCOUNT.id, SERVICE_ACCOUNT.password);
-    // 1. Open the section by its rail item: it loads with the banner where the toolbar would be.
-    await new MenuSectionsRail().clickOnSectionButton(section);
-    await settingsUtils.waitForSectionScreenLoaded(section, { readOnly: true });
-    await idProvidersPage.waitForLoadedInReadOnlyMode();
-    await settingsUtils.saveScreenshot('users_administrator_id_providers');
-    // 2. Verify the banner.
-    assert.equal(await idProvidersPage.getReadOnlyBannerTitle(), appConst.ADMIN_ONLY.TITLE);
-    assert.equal(await idProvidersPage.getReadOnlyBannerHelp(), appConst.ADMIN_ONLY.HELP);
-    // 3. Verify that there is no toolbar and no 'New' in it.
-    assert.ok(
-      !(await idProvidersPage.isToolbarDisplayed()),
-      "The toolbar should not be displayed for 'Users Administrator'",
-    );
-    assert.ok(
-      !(await idProvidersPage.isNewButtonDisplayed()),
-      "'New' button should not be displayed for 'Users Administrator'",
-    );
   });
 
   afterEach(() => settingsUtils.doCloseAllWindowTabsAndNavigateToHome());
