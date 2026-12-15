@@ -46,6 +46,7 @@ function buildCss(pageComponent) {
     search: SEARCH,
     searchInput: `${SEARCH} input[data-component='Combobox.Input']`,
     searchTerms: `${SEARCH} [data-component='Tag'] [data-component='Tag.Label']`,
+    searchTermValues: "[data-component='Tag.Prefix'] + span",
     searchTermRemoveButton: (text) =>
       `${SEARCH} [data-component='Tag.Remove'][aria-label='Remove ${text}']`,
     searchClearButton: `${SEARCH} button[aria-label='Clear the filter']`,
@@ -396,8 +397,15 @@ class BrowsePage extends SectionPage {
   }
 
   // Labels of the terms in force, in the order they were added; a field term reads as its value.
-  getSearchTerms() {
-    return this.getTextInElements(this.css.searchTerms);
+  // A field's tag carries its Tag.Prefix ('Application:') inside the label, before the values.
+  async getSearchTerms() {
+    const labels = await this.findElements(this.css.searchTerms);
+    const terms = [];
+    for (const label of labels) {
+      const values = await label.$$(this.css.searchTermValues);
+      terms.push(await (values.length === 0 ? label : values[0]).getText());
+    }
+    return terms;
   }
 
   async removeSearchTerm(text) {
