@@ -41,8 +41,8 @@ function buildCss(pageComponent) {
 
     toolbarButton: (label) =>
       `${TOOLBAR} button[data-component='Toolbar.Item'][aria-label='${label}']`,
-    // Search: the kit's FilterInput (BrowseScreen). Text narrows the list only once Enter has made
-    // it a tag; the tags are the terms in force, the input empties on each.
+    // Search: the kit's FilterInput (BrowseScreen) with autoSearch. Typed text narrows the list once
+    // the typing pauses, and stays in the input until Enter makes it a tag; the input empties on each.
     search: SEARCH,
     searchInput: `${SEARCH} input[data-component='Combobox.Input']`,
     searchTerms: `${SEARCH} [data-component='Tag'] [data-component='Tag.Label']`,
@@ -349,7 +349,7 @@ class BrowsePage extends SectionPage {
 
   // Search
 
-  // Types without committing: the list stays as it is until addSearchTerm's Enter.
+  // Types without Enter: no tag, but the list is narrowed by the text once the typing pauses.
   async typeTextInSearchInput(text) {
     try {
       await this.waitForElementDisplayed(this.css.searchInput);
