@@ -6,8 +6,8 @@ import { BrowseLayout } from '../browse-layout/BrowseLayout';
 import {
   type BrowseListStatus,
   type BrowseRow,
-  selectableKeys,
   selectAllState,
+  selectAllTarget,
 } from '../browse-list/browse-list';
 import { BrowseList } from '../browse-list/BrowseList';
 import { BrowseListContextMenu } from '../browse-list/BrowseListContextMenu';
@@ -134,8 +134,8 @@ export function BrowseScreen<T>({
     void action.run(context);
   };
 
-  const handleSelectAllChange = (checked: boolean): void => {
-    onSelectionChange(checked ? new Set(selectableKeys(rows)) : new Set());
+  const handleSelectAllChange = (): void => {
+    onSelectionChange(selectAllTarget(rows, selectedKeys));
   };
 
   return (
