@@ -3,7 +3,9 @@ import { AppError } from '@enonic/ui-utils';
 import { errAsync, okAsync, ResultAsync } from 'neverthrow';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { fetchPrincipalsByKeys } from '../../../entities/principal/api/principal-search.api';
 import { $idProviderNames } from '../../../entities/principal/model/id-providers.store';
+import type { PrincipalRef } from '../../../entities/principal/model/principal.types';
 import { showUser } from '../../../entities/principal/model/user-detail.load';
 import { $userDetail } from '../../../entities/principal/model/user-detail.load';
 import { $users } from '../../../entities/principal/model/users.store';
@@ -17,6 +19,14 @@ import { loadMoreUsers, refreshUsersScreen, reloadUsersScreen } from './users.sc
 // The screen owns the query, the paging and the cancelling; stubbing the api keeps the transport out of
 // it and lets a test hold one answer back.
 vi.mock('../api/users-screen.api', () => ({ fetchUsersScreen: vi.fn() }));
+
+// What a re-read asks about the ticks its page lacks.
+vi.mock('../../../entities/principal/api/principal-search.api', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('../../../entities/principal/api/principal-search.api')
+  >()),
+  fetchPrincipalsByKeys: vi.fn(),
+}));
 
 // The details panel has a transport of its own, and one test below reaches through it.
 vi.mock('../../../shared/api', async (importOriginal) => ({
@@ -33,6 +43,10 @@ function wireUser(login: string) {
     idProvider: 'system',
     hasPassword: true,
   };
+}
+
+function ref(login: string): PrincipalRef {
+  return { type: 'user', key: `user:system:${login}`, displayName: login };
 }
 
 // The lean root the screens use asks for these two fields and nothing else.
@@ -54,6 +68,7 @@ function askedOn(nth = 0) {
 }
 
 beforeEach(() => {
+  vi.mocked(fetchPrincipalsByKeys).mockReset();
   vi.mocked(fetchUsersScreen).mockReset();
   vi.mocked(fetchUsersScreen).mockReturnValue(answered(['alice', 'bob'], 137));
 });
@@ -337,13 +352,56 @@ describe('refreshUsersScreen', () => {
     expect(askedOn(2)?.count).toBe(100);
   });
 
-  it('keeps the ticks on rows that came back and drops the rest', async () => {
+  it('keeps the tick on a row that did not come back but still exists', async () => {
     await reloadUsersScreen();
     usersSelection.replace(['user:system:alice', 'user:system:bob']);
     vi.mocked(fetchUsersScreen).mockReturnValue(answered(['alice'], 1));
+    vi.mocked(fetchPrincipalsByKeys).mockReturnValue(okAsync([ref('bob')]));
+
+    await refreshUsersScreen();
+
+    expect(vi.mocked(fetchPrincipalsByKeys).mock.calls[0]?.[0]).toEqual(['user:system:bob']);
+    expect([...usersSelection.$selected.get()]).toEqual(['user:system:alice', 'user:system:bob']);
+  });
+
+  it('drops the tick nothing answers to any more', async () => {
+    await reloadUsersScreen();
+    usersSelection.replace(['user:system:alice', 'user:system:bob']);
+    vi.mocked(fetchUsersScreen).mockReturnValue(answered(['alice'], 1));
+    vi.mocked(fetchPrincipalsByKeys).mockReturnValue(okAsync([]));
 
     await refreshUsersScreen();
 
     expect([...usersSelection.$selected.get()]).toEqual(['user:system:alice']);
+  });
+
+  it('asks nothing when every tick came back', async () => {
+    await reloadUsersScreen();
+    usersSelection.replace(['user:system:alice', 'user:system:bob']);
+
+    await refreshUsersScreen();
+
+    expect(fetchPrincipalsByKeys).not.toHaveBeenCalled();
+  });
+
+  // The later read owns the page: what this one would ask about is already out of date.
+  it('asks nothing once a later read took over', async () => {
+    usersSelection.replace(['user:system:carol']);
+
+    const refresh = refreshUsersScreen();
+    await reloadUsersScreen();
+    await refresh;
+
+    expect(fetchPrincipalsByKeys).not.toHaveBeenCalled();
+    expect([...usersSelection.$selected.get()]).toEqual(['user:system:carol']);
+  });
+
+  it('leaves the ticks alone on a reload', async () => {
+    usersSelection.replace(['user:system:carol']);
+
+    await reloadUsersScreen();
+
+    expect(fetchPrincipalsByKeys).not.toHaveBeenCalled();
+    expect([...usersSelection.$selected.get()]).toEqual(['user:system:carol']);
   });
 });

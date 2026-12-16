@@ -5,7 +5,7 @@ import { useHostFrame } from '../../shared/host';
 import { DeleteConfirmDialog } from '../../shared/ui/dialogs/DeleteConfirmDialog';
 import { serviceAccountsDeletion } from './model/deletion.store';
 import { serviceAccountsSelection } from './model/selection.store';
-import { reloadServiceAccountsScreen } from './model/service-accounts.screen';
+import { refreshServiceAccountsScreen } from './model/service-accounts.screen';
 
 export type ServiceAccountDeleteDialogProps = {
   activeKey?: string;
@@ -40,7 +40,8 @@ export function ServiceAccountDeleteDialog({
         serviceAccountsDeletion.close();
 
         void deletePrincipals(confirmed, {
-          resync: () => void reloadServiceAccountsScreen(),
+          // The re-read also unticks a refused target that was deleted elsewhere while hidden.
+          resync: () => void refreshServiceAccountsScreen(),
           closeItem: onCloseItem,
           activeKey,
           selection: serviceAccountsSelection,

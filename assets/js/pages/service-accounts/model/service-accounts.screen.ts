@@ -14,6 +14,7 @@ import {
   serviceAccountsLoadedKeys,
   toIdProviderNames,
   toUsersPage,
+  untickGone,
   type UsersPage,
 } from '../../../entities/principal';
 import {
@@ -42,7 +43,15 @@ export function refreshServiceAccountsScreen(): Promise<void> {
   const loaded = serviceAccountsLoadedExtent(PAGE_SIZE);
   const count = Math.max(PAGE_SIZE, Math.ceil(loaded / PAGE_SIZE) * PAGE_SIZE);
 
-  return readFromStart(count).then(keepSelectionOnScreen);
+  const { signal } = start();
+
+  // The re-read follows events that may have been missed: a ticked account the page lacks can be gone.
+  // ! Not once a later read took over: its page, not this one, says what is listed.
+  return readFromStart(count, signal).then(() =>
+    signal.aborted
+      ? undefined
+      : untickGone(serviceAccountsSelection, serviceAccountsLoadedKeys(), signal),
+  );
 }
 
 /** The next page of the same query. Ignored while one is already on its way, so a double click is one page. */
@@ -80,9 +89,7 @@ export function loadMoreServiceAccounts(): Promise<void> {
 // * Helpers
 //
 
-function readFromStart(count: number): Promise<void> {
-  const { signal } = start();
-
+function readFromStart(count: number, signal: AbortSignal = start().signal): Promise<void> {
   beginServiceAccountsLoad();
   beginIdProviderNamesLoad();
 
@@ -111,21 +118,6 @@ function readFromStart(count: number): Promise<void> {
       }
     },
   );
-}
-
-// An invisible tick on a row the re-read dropped would widen what `Delete` applies to.
-function keepSelectionOnScreen(): void {
-  const selected = serviceAccountsSelection.$selected.get();
-  if (selected.size === 0) {
-    return;
-  }
-
-  const onScreen = new Set(serviceAccountsLoadedKeys());
-  const kept = [...selected].filter((key) => onScreen.has(key));
-
-  if (kept.length !== selected.size) {
-    serviceAccountsSelection.replace(kept);
-  }
 }
 
 function start(): AbortController {

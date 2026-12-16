@@ -25,8 +25,9 @@ export type BrowseSectionOptions<T extends { key: string }> = {
   openItem: (key: string) => void;
   closeItem: () => void;
   /**
-   * Every item that exists, not a query's result: a tick whose key is absent is dropped on load. A
-   * section that narrows on the server passes its page, so there a hidden row still loses its tick.
+   * Every item that exists, not a query's result: a tick whose key is absent is dropped on load.
+   * A section that narrows on the server holds one page, so a hidden row is absent from it: Users and
+   * Service accounts add the ticked items the page lacks (`useHeldItems`).
    */
   items: readonly T[];
   status: BrowseListStatus;

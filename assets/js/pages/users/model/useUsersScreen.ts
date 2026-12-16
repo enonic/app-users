@@ -3,7 +3,6 @@ import { useEffect } from 'preact/hooks';
 
 import { forgetUsers } from '../../../entities/principal';
 import { $usersQuery } from './query.store';
-import { usersSelection } from './selection.store';
 import { reloadUsersScreen } from './users.screen';
 
 /**
@@ -16,13 +15,6 @@ export function useUsersScreen(): void {
   const asked = useStore($usersQuery);
 
   useEffect(() => {
-    /*
-     * ! The ticks go with the query. An action reaches only the rows on screen, and a server-side query
-     * ! change replaces every row — so ticks made on a page the new query does not return would stay in
-     * ! the store, invisible, and silently shrink what `Delete` applies to. The client-side sections can
-     * ! keep them, because there the hidden rows come back when the query clears; here they do not.
-     */
-    usersSelection.clear();
     void reloadUsersScreen();
   }, [asked]);
 

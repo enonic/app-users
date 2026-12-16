@@ -19,6 +19,7 @@ import { useI18n } from '../../shared/i18n';
 import { BrowseSort, type BrowseSortOption } from '../../widgets/browse-list/BrowseSort';
 import { BrowseScreen } from '../../widgets/browse-screen/BrowseScreen';
 import { useBrowseSection } from '../../widgets/browse-screen/useBrowseSection';
+import { useHeldItems } from '../../widgets/browse-screen/useHeldItems';
 import { ManagedModeBanner } from '../../widgets/browse-toolbar/ManagedModeBanner';
 import { usersFilter } from './model/filter.store';
 import { $usersSort, clearUsersQuery, setUsersSort } from './model/query.store';
@@ -96,11 +97,14 @@ export function UsersPage() {
     [providerCounts, providerFieldLabel, providersStatus, providersFailedNotice],
   );
 
+  const known = useHeldItems(items, usersSelection);
+
   const section = useBrowseSection({
     activeKey,
     openItem,
     closeItem,
-    items,
+    // The page plus the ticked users the query hides: a tick `items` lacks is dropped.
+    items: known,
     status,
     selection: usersSelection,
     filter: usersFilter,

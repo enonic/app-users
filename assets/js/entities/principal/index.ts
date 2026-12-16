@@ -80,6 +80,7 @@ export { collapsePrincipalChanges } from './model/principal-changes';
 export type { PrincipalEvent } from './model/principal-changes';
 export { createPrincipalReaction } from './model/principal-reaction';
 export type { PrincipalReactionOptions, PrincipalReactionScope } from './model/principal-reaction';
+export { untickGone } from './model/principal-ticks';
 export {
   deriveIdProviderName,
   derivePrincipalName,

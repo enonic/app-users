@@ -5,7 +5,7 @@ import { useHostFrame } from '../../shared/host';
 import { DeleteConfirmDialog } from '../../shared/ui/dialogs/DeleteConfirmDialog';
 import { usersDeletion } from './model/deletion.store';
 import { usersSelection } from './model/selection.store';
-import { reloadUsersScreen } from './model/users.screen';
+import { refreshUsersScreen } from './model/users.screen';
 
 export type UserDeleteDialogProps = {
   activeKey?: string;
@@ -40,7 +40,8 @@ export function UserDeleteDialog({
         usersDeletion.close();
 
         void deletePrincipals(confirmed, {
-          resync: () => void reloadUsersScreen(),
+          // The re-read also unticks a refused target that was deleted elsewhere while hidden.
+          resync: () => void refreshUsersScreen(),
           closeItem: onCloseItem,
           activeKey,
           selection: usersSelection,
