@@ -189,6 +189,7 @@ export {
   usersLoadedKeys,
 } from './model/users.store';
 export type { UsersState } from './model/users.store';
+export { useCurrentNames } from './model/useCurrentNames';
 export { useGroup } from './model/useGroup';
 export { useGroups } from './model/useGroups';
 export { useIdProvider } from './model/useIdProvider';
