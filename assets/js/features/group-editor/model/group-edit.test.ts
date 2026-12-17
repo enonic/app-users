@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { groupEditFrom } from './group-edit';
 import type { GroupForm } from './group-form';

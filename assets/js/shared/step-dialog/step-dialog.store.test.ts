@@ -1,5 +1,5 @@
 import { atom } from 'nanostores';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import type { FieldErrors } from '../form';
 import { createStepDialogStore, type StepDialogExternal } from './step-dialog.store';

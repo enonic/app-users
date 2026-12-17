@@ -1,5 +1,5 @@
 import { okAsync } from 'neverthrow';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { ID_PROVIDER_NAMES_ROOT, USERS_ROOT } from '../../../entities/principal';
 import { requestGraphQlRoots } from '../../../shared/api';

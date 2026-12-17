@@ -1,6 +1,6 @@
 import { AppError } from '@enonic/ui-utils';
 import { err, ok } from 'neverthrow';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { User } from './principal.types';
 import {

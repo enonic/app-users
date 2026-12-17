@@ -1,6 +1,6 @@
 import { AppError } from '@enonic/ui-utils';
 import { errAsync, okAsync, ResultAsync } from 'neverthrow';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { isGroupNameTaken } from './group-commands';
 import { isIdProviderNameTaken } from './id-provider-commands';

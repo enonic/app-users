@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import type { IdProvider } from '../../../entities/principal';
 import { $idProviderEditor, closeIdProviderEditor } from '../../../features/idprovider-editor';

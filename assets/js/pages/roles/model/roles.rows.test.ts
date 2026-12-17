@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { Role } from '../../../entities/principal';
 import { toRoleRow } from './roles.rows';

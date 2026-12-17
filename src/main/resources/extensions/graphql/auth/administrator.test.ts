@@ -1,5 +1,5 @@
 import { getMembers, hasRole, type Group, type User } from '/lib/xp/auth';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import {
   adminHolderKeys,

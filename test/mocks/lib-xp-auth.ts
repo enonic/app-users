@@ -20,7 +20,7 @@ import type {
   User,
   UserKey,
 } from '@enonic-types/lib-auth';
-import { vi } from 'vitest';
+import { vi } from 'vite-plus/test';
 
 export const hasRole = vi.fn<(role: string) => boolean>();
 

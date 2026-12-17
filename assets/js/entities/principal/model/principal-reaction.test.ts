@@ -1,5 +1,5 @@
 import { atom } from 'nanostores';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { PrincipalsMessage, TopicHandlers } from '../../../shared/admin-events';
 import { setPhrases } from '../../../shared/i18n';

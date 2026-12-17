@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { USER_EDITOR_STEPS } from './user-editor-steps';
 import { USER_FORM_FIELDS } from './user-form';

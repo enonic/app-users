@@ -1,6 +1,6 @@
 import { getUser, hasRole } from '/lib/xp/auth';
 import { apiUrl } from '/lib/xp/portal';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { configQueryFields } from './config.fields';
 

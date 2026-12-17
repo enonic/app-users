@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { IdProviderForm } from './idprovider-form';
 import { idProviderSummaryRows } from './idprovider-summary';

@@ -23,7 +23,7 @@ Arrange-act-assert, `describe` per unit, `it` naming the observable behaviour in
 `it('resolves 204 to undefined without parsing')`, not `it('should resolve …')`.
 
 ```ts
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 describe('requestJson', () => {
   it('fails with the server-supplied message on an error status', async () => {
@@ -40,7 +40,7 @@ describe('requestJson', () => {
 
 ## Mocking
 
-- `vi` from vitest, and `vi.restoreAllMocks()` in `afterEach` whenever a global was replaced.
+- `vi` from `vite-plus/test`, and `vi.restoreAllMocks()` in `afterEach` whenever a global was replaced.
 - XP libs resolve to the doubles in `test/mocks/` through the `test.alias` block in
   `vite.config.ts`. A new XP lib needs its double added there before any server test can import it.
 - `vi.useFakeTimers()` plus `await vi.runAllTimersAsync()` for debounced behaviour — the list refresh

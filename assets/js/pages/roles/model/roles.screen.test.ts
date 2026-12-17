@@ -1,6 +1,6 @@
 import { AppError } from '@enonic/ui-utils';
 import { errAsync, okAsync } from 'neverthrow';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { $idProviderNames } from '../../../entities/principal/model/id-providers.store';
 import { $roles } from '../../../entities/principal/model/roles.store';

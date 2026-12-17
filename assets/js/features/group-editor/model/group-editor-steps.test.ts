@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { GROUP_EDITOR_STEPS } from './group-editor-steps';
 import { GROUP_FORM_FIELDS } from './group-form';

@@ -1,6 +1,6 @@
 import { getIdProviderDescriptor } from '/lib/idprovider';
 import type { IdProvider } from '/lib/xp/auth';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { allowsWrite, idProviderModeOf, type IdProviderMode } from './id-provider-mode';
 

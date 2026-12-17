@@ -66,6 +66,7 @@ export default defineConfig(({ mode }) => {
     include: [
       'assets/**/*.{test,spec}.{ts,tsx}',
       'src/main/resources/extensions/**/*.{test,spec}.ts',
+      'test/**/*.{test,spec}.ts',
     ],
     passWithNoTests: true,
     // ! The React-facing packages are inlined so the `react` → `preact/compat` alias reaches them: an

@@ -1,6 +1,6 @@
 import { AppError } from '@enonic/ui-utils';
 import { errAsync, okAsync } from 'neverthrow';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { $config, type Config } from '../../../shared/config';
 import { fetchAdminHolders } from '../api/admin-holders.api';

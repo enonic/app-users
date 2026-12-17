@@ -1,7 +1,7 @@
 import { fieldTerm } from '@enonic/ui-kit';
 import { AppError } from '@enonic/ui-utils';
 import { errAsync, okAsync, ResultAsync } from 'neverthrow';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { $idProviderNames } from '../../../entities/principal/model/id-providers.store';
 import { showUser } from '../../../entities/principal/model/user-detail.load';

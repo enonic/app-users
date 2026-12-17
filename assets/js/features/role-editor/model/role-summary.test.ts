@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { RoleForm } from './role-form';
 import { roleSummaryRows } from './role-summary';

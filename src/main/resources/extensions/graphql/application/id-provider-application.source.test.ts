@@ -1,7 +1,7 @@
 import { encodeApplicationIcon } from '/lib/icon';
 import { getIdProviderDescriptor } from '/lib/idprovider';
 import { getDescriptor, list, type Application, type ApplicationDescriptor } from '/lib/xp/app';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { listIdProviderApplications } from './id-provider-application.source';
 

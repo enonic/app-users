@@ -1,5 +1,5 @@
 import { ok, okAsync } from 'neverthrow';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { receiveIdProviderNames, type User } from '../../../entities/principal';
 import { requestUserEmailHolder } from '../../../entities/principal/api/users.api';

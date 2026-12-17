@@ -1,6 +1,6 @@
 import { Form } from '@enonic/input-types/schema';
 import type { FormJson } from '@enonic/ui-types';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import {
   isConfigChanged,

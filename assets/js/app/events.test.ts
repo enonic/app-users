@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 const connectAdminEvents = vi.hoisted(() => vi.fn());
 const subscribeTopic = vi.hoisted(() => vi.fn());
