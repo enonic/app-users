@@ -1,5 +1,5 @@
 import { okAsync } from 'neverthrow';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { $idProviderNames } from '../../../entities/principal/model/id-providers.store';
 import { $serviceAccounts } from '../../../entities/principal/model/service-accounts.store';

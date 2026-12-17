@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { ID_PROVIDER_EDITOR_STEPS } from './idprovider-editor-steps';
 import { ID_PROVIDER_FORM_FIELDS } from './idprovider-form';

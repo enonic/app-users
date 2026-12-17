@@ -1,5 +1,5 @@
 import { Form } from '@enonic/input-types/schema';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import {
   whenIdProviderConfigSettled,

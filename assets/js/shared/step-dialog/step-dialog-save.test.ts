@@ -1,6 +1,6 @@
 import { AppError } from '@enonic/ui-utils';
 import { errAsync, okAsync } from 'neverthrow';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { setPhrases } from '../i18n';
 import { failureNotice, runStepDialogSave, type StepDialogSaveOptions } from './step-dialog-save';

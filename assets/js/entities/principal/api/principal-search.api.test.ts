@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { setGraphQlEndpoint } from '../../../shared/api';
 import { fetchPrincipalsByKeys, searchPrincipals } from './principal-search.api';

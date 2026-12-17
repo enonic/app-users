@@ -1,6 +1,6 @@
 import { execute } from '/lib/graphql';
 import { getMimeType, getResource } from '/lib/xp/io';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { setResources } from '../../../../test/mocks/lib-xp-io';
 import { get, post } from './section-endpoint';

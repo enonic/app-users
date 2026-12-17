@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { IdProviderUserCount } from '../../../entities/principal';
 import { ID_PROVIDER_FIELD, providerField } from './users.filter';

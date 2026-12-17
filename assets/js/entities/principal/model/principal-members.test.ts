@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { splitMembers } from './principal-members';
 import type { PrincipalRef } from './principal.types';

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { allowsWrite } from './id-provider-mode';
 import type { IdProviderMode } from './principal.types';

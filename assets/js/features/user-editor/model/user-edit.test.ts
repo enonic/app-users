@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { userEditFrom } from './user-edit';
 import type { UserForm } from './user-form';

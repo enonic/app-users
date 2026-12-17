@@ -1,5 +1,5 @@
 import { okAsync } from 'neverthrow';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { isUserEmailTaken } from './user-commands';
 import { createUserEmailCheck, type UserEmailCheck } from './user-email-check.load';

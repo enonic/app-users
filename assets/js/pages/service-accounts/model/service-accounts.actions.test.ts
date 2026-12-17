@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { User } from '../../../entities/principal';
 import type { ActionContext, SectionAction } from '../../../widgets/browse-toolbar/actions';

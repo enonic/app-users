@@ -1,5 +1,5 @@
 import { ok } from 'neverthrow';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { receiveIdProviderNames, type Group } from '../../../entities/principal';
 import {
