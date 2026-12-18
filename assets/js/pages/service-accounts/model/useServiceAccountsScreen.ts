@@ -3,7 +3,6 @@ import { useEffect } from 'preact/hooks';
 
 import { forgetServiceAccounts } from '../../../entities/principal';
 import { $serviceAccountsQuery } from './query.store';
-import { serviceAccountsSelection } from './selection.store';
 import { reloadServiceAccountsScreen } from './service-accounts.screen';
 
 /**
@@ -16,12 +15,6 @@ export function useServiceAccountsScreen(): void {
   const asked = useStore($serviceAccountsQuery);
 
   useEffect(() => {
-    /*
-     * ! The ticks go with the query. An action reaches only the rows on screen, and a server-side query
-     * ! change replaces every row — so ticks made on a page the new query does not return would stay in
-     * ! the store, invisible, and silently shrink what `Delete` applies to.
-     */
-    serviceAccountsSelection.clear();
     void reloadServiceAccountsScreen();
   }, [asked]);
 

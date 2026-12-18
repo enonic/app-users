@@ -80,6 +80,7 @@ export { collapsePrincipalChanges } from './model/principal-changes';
 export type { PrincipalEvent } from './model/principal-changes';
 export { createPrincipalReaction } from './model/principal-reaction';
 export type { PrincipalReactionOptions, PrincipalReactionScope } from './model/principal-reaction';
+export { untickGone } from './model/principal-ticks';
 export {
   deriveIdProviderName,
   derivePrincipalName,
@@ -188,6 +189,7 @@ export {
   usersLoadedKeys,
 } from './model/users.store';
 export type { UsersState } from './model/users.store';
+export { useCurrentNames } from './model/useCurrentNames';
 export { useGroup } from './model/useGroup';
 export { useGroups } from './model/useGroups';
 export { useIdProvider } from './model/useIdProvider';

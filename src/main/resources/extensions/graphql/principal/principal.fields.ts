@@ -42,7 +42,7 @@ export const principalQueryFields: GraphQLFields = {
   principalsByKeys: {
     type: nonNull(list(nonNull(PrincipalObjectType))),
     description:
-      'The principals the keys name, in that order. A key nothing answers to is left out rather than failing the rest.',
+      'The principals the keys name, in that order. A key nothing answers to is left out rather than failing the rest; a lookup that fails does fail the field.',
     args: {
       keys: nonNull(list(nonNull(GraphQLString))),
     },

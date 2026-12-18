@@ -1,3 +1,4 @@
+import { isPrincipalKey } from '/lib/principal-key';
 import {
   deletePrincipal,
   findPrincipals,
@@ -116,6 +117,8 @@ export function localNameOf(key: string): string {
 /**
  * The principals the keys name, in the keys' order and without the keys nothing answers to: a stored
  * reference can outlive the principal it points at.
+ *
+ * ! A lookup that fails throws rather than leaving its key out: a caller reads absence as deleted.
  */
 export function getPrincipalsByKeys(keys: readonly string[]): PrincipalItem[] {
   return [...new Set(keys)].flatMap((key) => {
@@ -155,14 +158,10 @@ export function canonicalKeys<Key extends GroupKey | RoleKey | UserKey>(
   });
 }
 
-// ! `getPrincipal` throws on a key `PrincipalKey.from` rejects rather than answering nothing, and a
-// ! stored reference is whatever the config carries.
+// ! `getPrincipal` throws on a key `PrincipalKey.from` rejects, and a stored reference is whatever the
+// ! config carries. Asked first, not caught: a catch would read a failed lookup as no principal too.
 function getPrincipalOrNull(key: string): Principal | null {
-  try {
-    return getPrincipal(key as PrincipalKey);
-  } catch {
-    return null;
-  }
+  return isPrincipalKey(key) ? getPrincipal(key as PrincipalKey) : null;
 }
 
 /** Takes an id provider as readily as a principal: both are a key and a display name that may be absent. */

@@ -1,11 +1,16 @@
 import { useStore } from '@nanostores/preact';
 
-import { deletePrincipals, principalName } from '../../entities/principal';
+import {
+  deletePrincipals,
+  principalName,
+  useCurrentNames,
+  useServiceAccounts,
+} from '../../entities/principal';
 import { useHostFrame } from '../../shared/host';
 import { DeleteConfirmDialog } from '../../shared/ui/dialogs/DeleteConfirmDialog';
 import { serviceAccountsDeletion } from './model/deletion.store';
 import { serviceAccountsSelection } from './model/selection.store';
-import { reloadServiceAccountsScreen } from './model/service-accounts.screen';
+import { refreshServiceAccountsScreen } from './model/service-accounts.screen';
 
 export type ServiceAccountDeleteDialogProps = {
   activeKey?: string;
@@ -21,12 +26,20 @@ export function ServiceAccountDeleteDialog({
   'data-component': componentName = SERVICE_ACCOUNT_DELETE_DIALOG_NAME,
 }: ServiceAccountDeleteDialogProps) {
   const targets = useStore(serviceAccountsDeletion.$payload);
+  const { items } = useServiceAccounts();
   const { notify } = useHostFrame();
 
-  const deleteTargets = (targets ?? []).map((user) => ({
-    key: user.key,
-    name: principalName(user.key),
-    label: user.displayName,
+  // ? A hidden target is a copy kept from an earlier page: its name is read again when the dialog opens.
+  const names = useCurrentNames(targets, items);
+  const current = (targets ?? []).map(({ key, displayName }) => ({
+    key,
+    displayName: names.get(key) ?? displayName,
+  }));
+
+  const deleteTargets = current.map(({ key, displayName }) => ({
+    key,
+    name: principalName(key),
+    label: displayName,
   }));
 
   return (
@@ -36,11 +49,12 @@ export function ServiceAccountDeleteDialog({
       targets={deleteTargets}
       onClose={serviceAccountsDeletion.close}
       onConfirm={() => {
-        const confirmed = targets ?? [];
+        const confirmed = current;
         serviceAccountsDeletion.close();
 
         void deletePrincipals(confirmed, {
-          resync: () => void reloadServiceAccountsScreen(),
+          // The re-read also unticks a refused target that was deleted elsewhere while hidden.
+          resync: () => void refreshServiceAccountsScreen(),
           closeItem: onCloseItem,
           activeKey,
           selection: serviceAccountsSelection,

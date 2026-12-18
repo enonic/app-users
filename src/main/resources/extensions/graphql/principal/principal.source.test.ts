@@ -1,3 +1,4 @@
+import { isPrincipalKey } from '/lib/principal-key';
 import {
   deletePrincipal,
   findPrincipals,
@@ -10,6 +11,7 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import {
+  canonicalKeys,
   deletePrincipals,
   displayNameOf,
   getPrincipalsByKeys,
@@ -244,19 +246,52 @@ describe('getPrincipalsByKeys', () => {
   });
 
   it('leaves out a key nothing answers to, and one the platform refuses to parse', () => {
+    vi.mocked(isPrincipalKey).mockImplementation((key) => key !== 'role:not valid');
     vi.mocked(getPrincipal).mockImplementation((key) => {
-      if (key === 'role:a') {
-        return role('a');
-      }
       if (key === 'role:not valid') {
-        throw new Error('Invalid principal key [role:not valid]');
+        throw new Error('Not a valid principal key [role:not valid]');
       }
-      return null;
+      return key === 'role:a' ? role('a') : null;
     });
 
     expect(getPrincipalsByKeys(['role:gone', 'role:not valid', 'role:a'])).toEqual([
       { key: 'role:a', type: 'role', displayName: 'a' },
     ]);
+  });
+
+  it('fails when a lookup fails, rather than leaving its key out', () => {
+    vi.mocked(getPrincipal).mockImplementation((key) => {
+      if (key === 'role:b') {
+        throw new Error('None of the configured nodes are available');
+      }
+      return role('a');
+    });
+
+    expect(() => getPrincipalsByKeys(['role:a', 'role:b'])).toThrow(
+      'None of the configured nodes are available',
+    );
+  });
+});
+
+describe('canonicalKeys', () => {
+  it('answers the keys the platform keeps', () => {
+    vi.mocked(getPrincipal).mockReturnValue(role('system.admin'));
+
+    expect(canonicalKeys(['role:SYSTEM.ADMIN'])).toEqual(['role:system.admin']);
+  });
+
+  it('refuses a key the platform does not parse as one nothing answers to', () => {
+    vi.mocked(isPrincipalKey).mockReturnValue(false);
+
+    expect(() => canonicalKeys(['role:not valid'])).toThrow('No role answers to [role:not valid]');
+  });
+
+  it('fails with the error of a lookup that fails', () => {
+    vi.mocked(getPrincipal).mockImplementation(() => {
+      throw new Error('None of the configured nodes are available');
+    });
+
+    expect(() => canonicalKeys(['role:a'])).toThrow('None of the configured nodes are available');
   });
 });
 

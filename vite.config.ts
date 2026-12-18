@@ -89,6 +89,7 @@ export default defineConfig(({ mode }) => {
       '/lib/graphql-aliases': join(REPO, 'test/mocks/lib-graphql-aliases.ts'),
       '/lib/icon': join(REPO, 'test/mocks/lib-icon.ts'),
       '/lib/idprovider': join(REPO, 'test/mocks/lib-idprovider.ts'),
+      '/lib/principal-key': join(REPO, 'test/mocks/lib-principal-key.ts'),
       '/lib/publickey': join(REPO, 'test/mocks/lib-publickey.ts'),
       '/lib/xp/app': join(REPO, 'test/mocks/lib-xp-app.ts'),
       '/lib/xp/auth': join(REPO, 'test/mocks/lib-xp-auth.ts'),

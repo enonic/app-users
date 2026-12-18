@@ -16,6 +16,7 @@ import { DEFAULT_SORT_DIRECTION, type SortDirection } from '../../widgets/browse
 import { BrowseSort, type BrowseSortOption } from '../../widgets/browse-list/BrowseSort';
 import { BrowseScreen } from '../../widgets/browse-screen/BrowseScreen';
 import { useBrowseSection } from '../../widgets/browse-screen/useBrowseSection';
+import { useHeldItems } from '../../widgets/browse-screen/useHeldItems';
 import { ManagedModeBanner } from '../../widgets/browse-toolbar/ManagedModeBanner';
 import { serviceAccountsFilter } from './model/filter.store';
 import {
@@ -64,11 +65,14 @@ export function ServiceAccountsPage() {
     [],
   ) satisfies readonly BrowseSortOption<SortDirection>[];
 
+  const known = useHeldItems(items, serviceAccountsSelection);
+
   const section = useBrowseSection({
     activeKey,
     openItem,
     closeItem,
-    items,
+    // The page plus the ticked accounts the query hides: a tick `items` lacks is dropped.
+    items: known,
     status,
     selection: serviceAccountsSelection,
     filter: serviceAccountsFilter,
