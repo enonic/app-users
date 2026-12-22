@@ -4,7 +4,7 @@ import { openConfigTree, savedConfigOf } from './idprovider-config-tree';
 import type { IdProviderConfigState } from './idprovider-config.store';
 
 /**
- * The binding a save writes: the application, what the configuration dialog applied, and the application
+ * The binding a save writes: the application, what the configuration form applied, and the application
  * the provider is bound to already — empty on a create.
  */
 export type IdProviderBinding = {
@@ -26,7 +26,7 @@ export function writesIdProviderConfig({
 }
 
 /**
- * Whether the configuration dialog opens on what the provider already holds: an edit that keeps its
+ * Whether the configuration form opens on what the provider already holds: an edit that keeps its
  * binding. A create, or an edit that picked another application, starts from the form's defaults instead.
  */
 export function editsStoredIdProviderConfig({ application, bound }: IdProviderBinding): boolean {

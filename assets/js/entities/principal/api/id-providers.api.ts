@@ -315,7 +315,7 @@ type IdProviderConfigDto = {
 
 /**
  * The configuration the provider's binding holds. `undefined` when no provider answers to the key or it is
- * bound to nothing, either of which leaves a configuration dialog starting from the form's defaults.
+ * bound to nothing, either of which leaves a configuration form starting from the form's defaults.
  */
 export function fetchIdProviderConfig(
   key: string,

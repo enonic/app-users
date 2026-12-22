@@ -16,8 +16,6 @@ export type StepDialogMainContentProps<
   StepDialogViewProps & {
     /** The view just left, whose opener takes the focus back. */
     returnedFrom: string | undefined;
-    /** Whether another dialog is open over this one. */
-    blocked: boolean;
   };
 
 const STEP_DIALOG_MAIN_CONTENT_NAME = 'StepDialogMainContent';
@@ -32,7 +30,6 @@ export function StepDialogMainContent<Step extends string, Field extends string,
   question,
   onCancel,
   returnedFrom,
-  blocked,
   'data-component': componentName = STEP_DIALOG_MAIN_CONTENT_NAME,
 }: StepDialogMainContentProps<Step, Field, Form, Entity>) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -50,11 +47,6 @@ export function StepDialogMainContent<Step extends string, Field extends string,
       ref={contentRef}
       data-component={componentName}
       className="gap-10 p-5 md:max-w-184 md:min-w-180 md:p-10"
-      onEscapeKeyDown={(event) => {
-        if (blocked) {
-          event.preventDefault();
-        }
-      }}
       // The steps were unmounted under the view, so the control that opened it is a new element.
       onOpenAutoFocus={(event) => {
         if (returnedFrom === undefined) {

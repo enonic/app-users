@@ -7,9 +7,9 @@ import { $idProviderEditor, $idProviderEditorApplication } from './idprovider-ed
 
 /**
  * Reads the bound application's form and the tree the provider holds for it, once per binding the wizard
- * shows: on open for an edit, and again whenever another application is picked. The configuration dialog
+ * shows: on open for an edit, and again whenever another application is picked. The configuration form
  * edits against it, the binding's warning icon reads it, and a Save that writes a configuration takes its
- * defaults from it — whether or not the dialog is ever opened.
+ * defaults from it — whether or not the form is ever opened.
  */
 export function useIdProviderEditorConfig(): void {
   const { mode, entity } = useStore($idProviderEditor, { keys: ['mode', 'entity'] });

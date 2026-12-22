@@ -5,7 +5,6 @@ import { useRef } from 'preact/hooks';
 import type { ReactNode } from 'react';
 
 import { useI18n } from '../i18n';
-import { useDialogLayer } from '../ui/dialogs/dialog-stack';
 import { MAIN_VIEW, type StepDialogStore } from './step-dialog.store';
 import { StepDialogMainContent } from './StepDialogMainContent';
 
@@ -56,7 +55,6 @@ export function StepDialog<Step extends string, Field extends string, Form, Enti
     keys: ['open', 'view', 'viewDirty', 'step', 'saving'],
   });
   const dirty = useStore(store.$dirty);
-  const { blocked } = useDialogLayer(open);
 
   const closeQuestion = useI18n('browse.dialog.closeQuestion');
 
@@ -79,14 +77,12 @@ export function StepDialog<Step extends string, Field extends string, Form, Enti
     },
   });
 
-  const held = saving || blocked;
-
   const question: FooterQuestion | undefined = guard.asking
     ? { text: closeQuestion, onConfirm: guard.discard, onKeep: guard.keep }
     : undefined;
 
   const cancel = (): void => {
-    if (!held) {
+    if (!saving) {
       guard.requestClose();
     }
   };
@@ -103,7 +99,7 @@ export function StepDialog<Step extends string, Field extends string, Form, Enti
       step={step}
       onStepChange={(next) => store.goToStep(next as Step)}
       onOpenChange={(next, details) => {
-        if (!held) {
+        if (!saving) {
           guard.onOpenChange(next, details);
         }
       }}
@@ -117,7 +113,6 @@ export function StepDialog<Step extends string, Field extends string, Form, Enti
             question={question}
             onCancel={cancel}
             returnedFrom={leftViewRef.current}
-            blocked={blocked}
           />
         )}
         {viewing && ViewContent !== undefined && (
