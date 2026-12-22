@@ -82,9 +82,9 @@ describe("users.page.filtering.sorting.toolbar.spec - Users page: the ID provide
     await usersPage.waitForRowByDisplayNameDisplayed(USER_B_NAME);
     // 1. Pick provider a: the tag of the term appears, reading the provider's name.
     await usersPage.filterByIdProvider(ID_PROVIDER_A.key, PROVIDER_A_NAME);
-    // 2. The term is in force; the field, entered again, marks the picked value as selected.
+    // 2. The term is in force; its tag, clicked, marks the picked value as selected.
     assert.deepEqual(await usersPage.getSearchTerms(), [PROVIDER_A_NAME]);
-    await usersPage.openIdProviderFilterValues();
+    await usersPage.openSearchTermValues(UsersPage.idProviderTerm(PROVIDER_A_NAME));
     let values = await usersPage.getFilterValues();
     let pickedValue = values.find(({ id }) => id === ID_PROVIDER_A.key);
     assert.ok(pickedValue?.selected, `'${PROVIDER_A_NAME}' should be marked as picked`);

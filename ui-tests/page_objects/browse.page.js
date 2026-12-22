@@ -49,6 +49,8 @@ function buildCss(pageComponent) {
     searchTermValues: "[data-component='Tag.Prefix'] + span",
     searchTermRemoveButton: (text) =>
       `${SEARCH} [data-component='Tag.Remove'][aria-label='Remove ${text}']`,
+    searchTermEditButton: (text) =>
+      `${SEARCH} [data-component='Tag'] button[aria-label='Change ${text}']`,
     searchClearButton: `${SEARCH} button[aria-label='Clear the filter']`,
     // The dropdown of the search box (the FilterInput's Combobox.Popup), portalled into
     // AppRoot.PortalLayer like the Sort menu: no page prefix. Its options are Listbox.Items whose
@@ -519,6 +521,23 @@ class BrowsePage extends SectionPage {
       await this.handleError(
         `${this.pageName} - error after picking the filter value '${id}'`,
         'err_filter_value',
+        err,
+      );
+    }
+  }
+
+  // Opens the values of the field term whose tag reads `text` ('<Field>: <value>'): a click on the
+  // tag edits that term, its values ticked. Entering the field from the list starts a new term.
+  async openSearchTermValues(text) {
+    try {
+      await this.clickOnElement(this.css.searchTermEditButton(text));
+      await this.waitForElementDisplayed(this.css.filterPopup);
+      await this.waitForElementDisplayed(this.css.filterValueOptions);
+      return await this.waitForRender();
+    } catch (err) {
+      await this.handleError(
+        `${this.pageName} - error after opening the values of the term '${text}'`,
+        'err_filter_term',
         err,
       );
     }
