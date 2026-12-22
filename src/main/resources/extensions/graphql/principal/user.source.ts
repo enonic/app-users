@@ -126,6 +126,10 @@ export function listUsers({
   excludeIdProviders,
   sort,
 }: UserQuery): UserPage {
+  if (idProviders?.length === 0) {
+    return { total: 0, hits: [] };
+  }
+
   const { total, hits } = findUsers({
     start: clampStart(start),
     count: clampCount(count, DEFAULT_COUNT),

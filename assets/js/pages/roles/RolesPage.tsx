@@ -1,4 +1,4 @@
-import { textOf, valuesOf } from '@enonic/ui-kit';
+import { textOf } from '@enonic/ui-kit';
 import { useStore } from '@nanostores/preact';
 import { useMemo } from 'preact/hooks';
 
@@ -66,7 +66,7 @@ export function RolesPage() {
   // Narrow first, order last: sorting only what survived is the cheaper half, and the order the rows
   // appear in has to be the final word.
   const visible = useMemo(
-    () => sortByDisplayName(filterRolesByBucket(searched, valuesOf(query, SCOPE_FIELD)), sort),
+    () => sortByDisplayName(filterRolesByBucket(searched, query), sort),
     [searched, query, sort],
   );
 

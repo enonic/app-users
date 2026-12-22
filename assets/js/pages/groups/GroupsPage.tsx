@@ -1,4 +1,4 @@
-import { textOf, valuesOf } from '@enonic/ui-kit';
+import { textOf } from '@enonic/ui-kit';
 import { useStore } from '@nanostores/preact';
 import { useMemo } from 'preact/hooks';
 
@@ -91,7 +91,7 @@ export function GroupsPage() {
 
   // Narrow first, order last.
   const visible = useMemo(
-    () => sortGroups(filterByIdProvider(searched, valuesOf(query, ID_PROVIDER_FIELD)), sort),
+    () => sortGroups(filterByIdProvider(searched, query), sort),
     [searched, query, sort],
   );
 

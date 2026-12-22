@@ -1,4 +1,4 @@
-import type { FilterField, FilterValue } from '@enonic/ui-kit';
+import { passesField, type FilterField, type FilterQuery, type FilterValue } from '@enonic/ui-kit';
 import { idProviderOf } from '@enonic/ui-utils';
 import { ShieldLock } from 'lucide-react';
 
@@ -18,18 +18,11 @@ export function searchGroups(groups: readonly Group[], query: string): Group[] {
   );
 }
 
-/** No provider ticked narrows nothing, the reading every multi-select filter takes. */
-export function filterByIdProvider(
-  groups: readonly Group[],
-  selected: ReadonlySet<string>,
-): Group[] {
-  if (selected.size === 0) {
-    return [...groups];
-  }
-
+/** No condition on the provider narrows nothing, the reading every multi-select filter takes. */
+export function filterByIdProvider(groups: readonly Group[], query: FilterQuery): Group[] {
   return groups.filter(({ key }) => {
     const provider = idProviderOf(key);
-    return provider !== undefined && selected.has(provider);
+    return passesField(query, ID_PROVIDER_FIELD, ...(provider === undefined ? [] : [provider]));
   });
 }
 
