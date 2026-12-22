@@ -6,12 +6,15 @@ import {
   $idProviderEditorApplication,
   $idProviderEditorErrors,
   closeIdProviderEditor,
+  CONFIG_VIEW,
   markIdProviderEditorDisplayNameVisited,
   idProviderEditorDialog,
   idProviderNameCheck,
   openIdProviderEditor,
+  openConfigForm,
   openIdProviderEditorAt,
   seedIdProviderEditorPermissions,
+  setConfigFormDirty,
   updateIdProviderEditorForm,
 } from './idprovider-editor.store';
 
@@ -61,6 +64,25 @@ describe('openIdProviderEditorAt', () => {
     expect(entity).toBe(LDAP);
     expect(form).toMatchObject({ name: 'ldap', application: 'com.example.ldap' });
     expect(saved).toEqual(form);
+  });
+});
+
+describe('openConfigForm', () => {
+  it('shows the config form in place of the step, clean each time it opens', () => {
+    openIdProviderEditorAt(LDAP, 'general');
+    openConfigForm();
+    setConfigFormDirty(true);
+
+    expect($idProviderEditor.get()).toMatchObject({ view: CONFIG_VIEW, viewDirty: true });
+
+    idProviderEditorDialog.closeView();
+    openConfigForm();
+
+    expect($idProviderEditor.get()).toMatchObject({
+      view: CONFIG_VIEW,
+      viewDirty: false,
+      step: 'general',
+    });
   });
 });
 

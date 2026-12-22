@@ -16,9 +16,14 @@ import { whenIdProviderConfigSettledForSave } from '../model/idprovider-config-s
 import { $idProviderConfig } from '../model/idprovider-config.store';
 import { loadIdProviderDefaultPermissions } from '../model/idprovider-defaults';
 import { idProviderDraftFrom } from '../model/idprovider-draft';
-import { $idProviderEditor, idProviderEditorDialog } from '../model/idprovider-editor.store';
+import {
+  $idProviderEditor,
+  CONFIG_VIEW,
+  idProviderEditorDialog,
+} from '../model/idprovider-editor.store';
 import { useIdProviderEditorConfig } from '../model/useIdProviderEditorConfig';
 import { useIdProviderEditorPermissions } from '../model/useIdProviderEditorPermissions';
+import { ConfigForm } from './ConfigForm';
 import { ID_PROVIDER_EDITOR_STEP_PANELS } from './steps';
 
 const NOTICES = {
@@ -35,6 +40,7 @@ export type IdProviderEditorDialogProps = {
 };
 
 const ID_PROVIDER_EDITOR_DIALOG_NAME = 'IdProviderEditorDialog';
+const ID_PROVIDER_EDITOR_VIEWS = { [CONFIG_VIEW]: ConfigForm };
 
 export function IdProviderEditorDialog({
   onSaved,
@@ -93,6 +99,7 @@ export function IdProviderEditorDialog({
       store={idProviderEditorDialog}
       glyph={<ShieldLock size={40} strokeWidth={1.5} className="text-main" aria-hidden />}
       panels={ID_PROVIDER_EDITOR_STEP_PANELS}
+      views={ID_PROVIDER_EDITOR_VIEWS}
       data-component={componentName}
       onSave={() => void save()}
     />

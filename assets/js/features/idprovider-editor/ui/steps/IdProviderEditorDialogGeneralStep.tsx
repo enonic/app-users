@@ -1,7 +1,7 @@
 import { FilledOctagonAlert, GridList, IconButton, Input, TextArea, Tooltip } from '@enonic/ui';
 import { useStore } from '@nanostores/preact';
 import { Pencil, TriangleAlert, X } from 'lucide-react';
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 
 import { ApplicationIcon } from '../../../../entities/application';
 import { ApplicationSelector } from '../../../../entities/application/ui/ApplicationSelector';
@@ -15,8 +15,10 @@ import { $idProviderConfig } from '../../model/idprovider-config.store';
 import {
   $idProviderEditor,
   $idProviderEditorErrors,
+  CONFIG_VIEW,
   idProviderNameCheck,
   markIdProviderEditorDisplayNameVisited,
+  openConfigForm,
   setIdProviderEditorDisplayName,
   setIdProviderEditorName,
   updateIdProviderEditorForm,
@@ -26,7 +28,6 @@ import {
   offeredApplications,
   standardBindingWarning,
 } from '../../model/idprovider-form';
-import { ConfigDialog } from '../ConfigDialog';
 
 const DISPLAY_NAME_ID = 'id-provider-editor-display-name';
 const ID_FIELD_ID = 'id-provider-editor-id';
@@ -46,8 +47,6 @@ export function IdProviderEditorDialogGeneralStep() {
   // The system provider answers to the platform's own login and may not be bound elsewhere.
   const applicationFixed = persisted && entity !== undefined && isSystemIdProvider(entity.key);
 
-  const [configuring, setConfiguring] = useState(false);
-
   // Looked up in everything installed, not in what is offered: a binding kept from before is still named.
   const selected = applications.find(({ key }) => key === form.application);
   const offered = useMemo(
@@ -66,7 +65,7 @@ export function IdProviderEditorDialogGeneralStep() {
   const configLabel = useI18n('idProviders.dialog.editConfig');
   const clearApplicationLabel = useI18n('idProviders.dialog.clearApplication');
 
-  // Told, never enforced: Save stays open, and the dialog is where the inputs themselves say what is missing.
+  // Told, never enforced: Save stays open, and the config form is where the inputs say what is missing.
   const configIssueKey = useMemo(
     () => idProviderConfigIssue(configSession, form.application, form.config),
     [configSession, form.application, form.config],
@@ -164,7 +163,8 @@ export function IdProviderEditorDialogGeneralStep() {
                       aria-label={configLabel}
                       icon={Pencil}
                       variant="text"
-                      onClick={() => setConfiguring(true)}
+                      data-opens-view={CONFIG_VIEW}
+                      onClick={openConfigForm}
                     />
                   </GridList.Action>
                 </GridList.Cell>
@@ -195,13 +195,6 @@ export function IdProviderEditorDialogGeneralStep() {
           </div>
         )}
       </div>
-
-      <ConfigDialog
-        open={configuring}
-        application={form.application}
-        applicationName={selected?.displayName ?? form.application}
-        onClose={() => setConfiguring(false)}
-      />
     </div>
   );
 }
