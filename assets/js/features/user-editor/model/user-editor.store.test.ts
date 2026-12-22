@@ -8,8 +8,11 @@ import {
   $userEditorErrors,
   $userEditorProviders,
   $userEditorServiceAccount,
+  ADD_PUBLIC_KEY_VIEW,
+  closeAddPublicKey,
   closeUserEditor,
   markUserEditorDisplayNameVisited,
+  openAddPublicKey,
   openServiceAccountEditor,
   openServiceAccountEditorAt,
   openUserEditor,
@@ -46,9 +49,9 @@ describe('openUserEditor', () => {
   it('opens the whole wizard at its first step', () => {
     openUserEditor({ mode: 'create' });
 
-    const { open, view, step } = $userEditor.get();
+    const { open, layout, step } = $userEditor.get();
 
-    expect({ open, view, step }).toEqual({ open: true, view: 'wizard', step: 'idProvider' });
+    expect({ open, layout, step }).toEqual({ open: true, layout: 'wizard', step: 'idProvider' });
   });
 
   it('derives the name from the display name until it is typed', () => {
@@ -63,12 +66,12 @@ describe('openUserEditorAt', () => {
   it('opens one step of an existing user, with the form seeded from it', () => {
     openUserEditorAt(ALICE, 'roles');
 
-    const { open, mode, view, step, form, saved, entity } = $userEditor.get();
+    const { open, mode, layout, step, form, saved, entity } = $userEditor.get();
 
-    expect({ open, mode, view, step }).toEqual({
+    expect({ open, mode, layout, step }).toEqual({
       open: true,
       mode: 'edit',
-      view: 'step',
+      layout: 'step',
       step: 'roles',
     });
     expect(entity).toBe(ALICE);
@@ -215,6 +218,19 @@ describe('openServiceAccountEditor', () => {
     openUserEditor({ mode: 'create' });
 
     expect($userEditorServiceAccount.get()).toBe(false);
+  });
+});
+
+describe('openAddPublicKey', () => {
+  it('shows the public key form in place of the step, and returns to that step', () => {
+    openServiceAccountEditorAt(ALICE, 'credentials');
+    openAddPublicKey();
+
+    expect($userEditor.get()).toMatchObject({ view: ADD_PUBLIC_KEY_VIEW, step: 'credentials' });
+
+    closeAddPublicKey();
+
+    expect($userEditor.get()).toMatchObject({ open: true, view: 'main', step: 'credentials' });
   });
 });
 

@@ -7,19 +7,25 @@ import type { Steps } from './steps';
 export type StepDialogMode = 'create' | 'edit';
 
 /** `wizard` walks every step; `step` shows one alone, with Cancel and Save in place of the stepper. */
-export type StepDialogView = 'wizard' | 'step';
+export type StepDialogLayout = 'wizard' | 'step';
+
+/** The view every open starts on: the steps themselves. */
+export const MAIN_VIEW = 'main';
 
 export type StepDialogPayload<Entity> = { mode: 'create' } | { mode: 'edit'; entity: Entity };
 
 /**
  * `title` is the heading as rendered: the create title resolved at open, or the name an edit was opened
  * with. `saved` is the form as the server last answered it, what an edit diffs against. `seeded` says
- * whether the part of the baseline that arrives after the open has, so it is taken once.
+ * whether the part of the baseline that arrives after the open has, so it is taken once. `view` names
+ * the content the dialog shows: the steps, or a form a step opened in their place.
  */
 export type StepDialogState<Step extends string, Field extends string, Form, Entity> = {
   open: boolean;
   mode: StepDialogMode;
-  view: StepDialogView;
+  layout: StepDialogLayout;
+  view: string;
+  viewDirty: boolean;
   step: Step;
   title: string;
   form: Form;
@@ -57,7 +63,8 @@ export type StepDialogOptions<Step extends string, Field extends string, Form, E
  * `open` is headed by the create title unless handed another phrase key. `openAt` shows one step of an
  * existing entity alone, headed by the text it is handed; a create needs every step. `seed` takes the
  * late part of the baseline once, into `saved` as well as `form`; `merge` keeps what the user picked
- * while the read was in flight, otherwise the seed wins.
+ * while the read was in flight, otherwise the seed wins. `openView` shows a form in place of the steps,
+ * which stay as they were for `closeView` to return to.
  */
 export type StepDialogStore<Step extends string, Field extends string, Form, Entity> = {
   steps: Steps<Step, Field>;
@@ -71,6 +78,9 @@ export type StepDialogStore<Step extends string, Field extends string, Form, Ent
   openAt: (entity: Entity, step: Step, title: string) => void;
   close: () => void;
   goToStep: (step: Step) => void;
+  openView: (view: string) => void;
+  closeView: () => void;
+  setViewDirty: (dirty: boolean) => void;
   update: (patch: Partial<Form>) => void;
   seed: (
     patch: Partial<Form>,
@@ -104,7 +114,9 @@ export function createStepDialogStore<Step extends string, Field extends string,
   const initial: State = {
     open: false,
     mode: 'create',
-    view: 'wizard',
+    layout: 'wizard',
+    view: MAIN_VIEW,
+    viewDirty: false,
     step: firstStep,
     title: '',
     form: initialForm({ mode: 'create' }),
@@ -133,10 +145,10 @@ export function createStepDialogStore<Step extends string, Field extends string,
     steps.locked(errors, external.busy),
   );
 
-  // ! In `'step'` view only the step on screen gates: a field on another is out of the user's reach, and
+  // ! In the `'step'` layout only the step on screen gates: a field on another is out of the user's reach, and
   // ! an edit sends it back as the entity holds it.
-  const $unanswered = computed([$state, $errors], ({ view, step }, errors) => {
-    if (view === 'wizard') {
+  const $unanswered = computed([$state, $errors], ({ layout, step }, errors) => {
+    if (layout === 'wizard') {
       return steps.firstWithError(errors);
     }
 
@@ -181,7 +193,7 @@ export function createStepDialogStore<Step extends string, Field extends string,
         ...initial,
         open: true,
         mode: 'edit',
-        view: 'step',
+        layout: 'step',
         step,
         title,
         entity,
@@ -198,6 +210,18 @@ export function createStepDialogStore<Step extends string, Field extends string,
 
     goToStep(step) {
       $state.setKey('step', step);
+    },
+
+    openView(view) {
+      $state.set({ ...$state.get(), view, viewDirty: false });
+    },
+
+    closeView() {
+      $state.set({ ...$state.get(), view: MAIN_VIEW, viewDirty: false });
+    },
+
+    setViewDirty(dirty) {
+      $state.setKey('viewDirty', dirty);
     },
 
     update(patch) {

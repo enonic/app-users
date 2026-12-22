@@ -1,16 +1,18 @@
 /**
  * Created on 01.10.2026.
  *
- * 'New public key' dialog, opened by 'Add' in the Public keys block of the Credentials step. A modal
- * (ModalDialog) over the user editor: a required Label input, a help text, an Upload button that
- * opens the browser's file chooser (a hidden input[type='file'] for .pem files), and in the footer
- * Cancel and the primary Generate. Either Generate or a successful Upload stages the key and closes
- * the dialog; a failure is reported in the footer (role='alert').
+ * 'New public key' form (features/user-editor/ui/AddPublicKeyForm), opened by 'Add' in the Public keys
+ * block of the Credentials step. It is shown inside the user editor in place of the step, not over
+ * it: a required Label input, a help text, an Upload button that opens the browser's file chooser (a
+ * hidden input[type='file'] for .pem files), and in the footer Cancel and the primary Generate. Either
+ * Generate or a successful Upload stages the key and closes the form, and the step comes back; a
+ * failure is reported in the footer (role='alert').
  */
 const SectionPage = require('../../section.page');
 const appConst = require('../../../libs/app_const');
+const { COMMON } = require('../../../libs/elements');
 
-const DIALOG = "[data-component='AddPublicKeyDialog'][data-state='open']";
+const DIALOG = "[data-component='AddPublicKeyForm'][data-state='open']";
 
 const css = {
   container: DIALOG,
@@ -52,9 +54,11 @@ class AddPublicKeyDialog extends SectionPage {
     }
   }
 
+  // The form is gone and the step it was opened from is back in the editor.
   async waitForClosed(ms = appConst.TIMEOUT.MEDIUM) {
     try {
       await this.waitForElementNotDisplayed(css.container, ms);
+      await this.waitForElementDisplayed(COMMON.STEP_PANEL, ms);
     } catch (err) {
       await this.handleError('Add public key dialog should be closed', 'err_add_key_closed', err);
     }

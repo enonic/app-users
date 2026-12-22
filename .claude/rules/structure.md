@@ -33,9 +33,11 @@ and a widget takes what it needs as props (`activeKey`, `detailsShown`) rather t
 `shared/host`, which is what keeps it portable.
 
 Dialogs are `ActionDialog` from `@enonic/ui-kit`: `DeleteConfirm` under `shared/ui/dialogs/DeleteConfirmDialog`
-worded by this app, `useCloseGuard` for the dirty-close question the footer asks, and `shared/ui/dialogs/dialog-stack`
-for the one thing the kit does not do — a dialog opened over another (`ConfigDialog`, `AddPublicKeyDialog` over the
-wizard) takes `overlayLayerProps` and `contentLayerProps` so the gesture that closes it never reaches the one below.
+worded by this app, and `useCloseGuard` for the dirty-close question the footer asks. No dialog opens over another:
+a form a step opens (`AddPublicKeyForm`, `ConfigForm`) is a view of the wizard — its own `ActionDialog.Content` under
+the wizard's `Root`, listed in `StepDialog`'s `views` and shown by the store's `openView`, so every close leaves the
+view and not the wizard. A view reports its edits through `setViewDirty` and shows the `question` it is handed; the
+control that opens it carries `data-opens-view`, which is where the focus returns.
 `shared/step-dialog/` is the base of every dialog made of steps on the same `ActionDialog`. It is `@enonic/ui-kit`
 material like `widgets/`, so it imports nothing from
 `entities/**`: a feature hands it the domain — `defineSteps` table, `initialForm`, `validate`, `same`,

@@ -22,7 +22,7 @@ export type IdProviderForm = {
   /** The application the provider is bound to. Empty means it serves no login yet. */
   application: string;
   /**
-   * The application's configuration as the configuration dialog last applied it. Absent until then: the
+   * The application's configuration as the configuration form last applied it. Absent until then: the
    * save then writes what is stored, with the form's defaults filled in.
    */
   config?: PropertyTreeJson;

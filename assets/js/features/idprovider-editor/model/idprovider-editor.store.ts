@@ -63,6 +63,14 @@ export function openIdProviderEditorAt(provider: IdProvider, step: IdProviderEdi
 }
 
 export const closeIdProviderEditor = idProviderEditorDialog.close;
+
+export const CONFIG_VIEW = 'config';
+
+export function openConfigForm(): void {
+  idProviderEditorDialog.openView(CONFIG_VIEW);
+}
+
+export const setConfigFormDirty = idProviderEditorDialog.setViewDirty;
 export const markIdProviderEditorFieldVisited = idProviderEditorDialog.markVisited;
 export const updateIdProviderEditorForm = idProviderEditorDialog.update;
 

@@ -1,9 +1,10 @@
 /**
  * Created on 26.10.2026.
  *
- * '<Application> configuration' dialog (features/idprovider-editor/ui/ConfigDialog), opened by the
- * pencil of the bound application on the ID provider editor's General step. A modal over the
- * editor: the application's own configuration form (FormRenderer) - input fields, checkboxes,
+ * '<Application> configuration' form (features/idprovider-editor/ui/ConfigForm), opened by the
+ * pencil of the bound application on the ID provider editor's General step. It is shown inside the
+ * editor in place of the step, not over it, and the step comes back when it closes. It holds the
+ * application's own configuration form (FormRenderer) - input fields, checkboxes,
  * combo boxes, principal selectors, item sets - and in the footer Cancel and the primary Apply.
  * One dialog serves every application; what differs is the form. This class is the dialog itself,
  * and a subclass per test application names that application's fields:
@@ -27,7 +28,7 @@ const PrincipalCombobox = require('../../principal.combobox');
 const appConst = require('../../../libs/app_const');
 const { COMMON } = require('../../../libs/elements');
 
-const DIALOG = "[data-component='ConfigDialog'][data-state='open']";
+const DIALOG = "[data-component='ConfigForm'][data-state='open']";
 const BODY = `${DIALOG} [data-component='ActionDialog.Body']`;
 const FOOTER = `${DIALOG} [data-component='ActionDialog.Footer']`;
 
@@ -95,9 +96,11 @@ class ApplicationConfigDialog extends SectionPage {
     }
   }
 
+  // The form is gone and the step it was opened from is back in the editor.
   async waitForClosed(ms = appConst.TIMEOUT.MEDIUM) {
     try {
       await this.waitForElementNotDisplayed(css.container, ms);
+      await this.waitForElementDisplayed(COMMON.STEP_PANEL, ms);
     } catch (err) {
       await this.handleError(
         'Application configuration dialog should be closed',

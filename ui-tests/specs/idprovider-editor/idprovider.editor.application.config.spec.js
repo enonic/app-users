@@ -343,9 +343,9 @@ describe('idprovider.editor.application.config.spec - the configuration of the b
     await generalStep.waitForClosed();
   });
 
-  // The dialog over the editor asks before it drops edits, and the question stays inside it: the
-  // way out it offers never reaches the editor underneath, which is left as it was - open, with
-  // the application bound and its icon as before - and 'Keep editing' keeps what was typed.
+  // The form asks before it drops edits, and the answer closes the form alone: the editor is left
+  // as it was - open, with the application bound and its icon as before - and 'Keep editing' keeps
+  // what was typed.
   it("GIVEN a value has been typed in the configuration dialog WHEN Cancel has been clicked THEN the dialog should ask before closing AND WHEN 'Keep editing' has been clicked THEN the value should still be there AND WHEN Cancel has been confirmed THEN the dialog should be closed AND the editor left open with its icon unchanged", async () => {
     await settingsUtils.navigateToExtension(appConst.EXTENSIONS.ID_PROVIDERS);
     let idProvidersPage = new IdProvidersPage();
@@ -382,7 +382,7 @@ describe('idprovider.editor.application.config.spec - the configuration of the b
     );
     assert.ok(
       !(await generalStep.isCloseQuestionDisplayed()),
-      'The question should be asked in the dialog, not in the editor underneath',
+      'The question should be asked in the form, not in the editor',
     );
     // 3. 'Keep editing': the question goes, the value is as it was typed.
     await configDialog.clickOnKeepButton();

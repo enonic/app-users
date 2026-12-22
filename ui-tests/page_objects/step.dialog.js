@@ -27,14 +27,14 @@ function buildStepDialogCss(dialogComponent) {
     title: `${DIALOG} [data-component='Dialog.Title']`,
     stepTitle: `${DIALOG} [data-component='StepDialogHeader'] h2 + span`,
     closeButton: `${DIALOG} [data-component='Dialog.DefaultClose']`,
-    // Footer (wizard view)
+    // Footer (wizard layout)
     nextButton: `${DIALOG} [data-component='Stepper.Next']`,
     previousButton: `${DIALOG} [data-component='Stepper.Previous']`,
     question: `${DIALOG} [data-component='ActionDialog.Question']`,
     questionText: `${DIALOG} [data-component='ActionDialog.Question'] [role='alert']`,
     keepButton: `${DIALOG} [data-component='ActionDialog.Question'] button[aria-label='Keep editing']`,
     discardButton: `${DIALOG} [data-component='ActionDialog.Question'] button[aria-label='Confirm']`,
-    // Step view - the editor opened on one step from a details panel's Edit button: no stepper,
+    // Step layout - the editor opened on one step from a details panel's Edit button: no stepper,
     // Cancel and Save in the footer, Save disabled until something changed.
     stepperDots: `${DIALOG} [data-component='Stepper.Dots']`,
     cancelButton: `${DIALOG} [data-component='StepDialogFooter'] button[aria-label='Cancel']`,
@@ -355,7 +355,7 @@ class StepDialog extends SectionPage {
     }
   }
 
-  // Step view (Cancel / Save)
+  // Step layout (Cancel / Save)
 
   // True while the dialog shows one step with Cancel and Save, false in the wizard with its dots.
   async isStepView() {

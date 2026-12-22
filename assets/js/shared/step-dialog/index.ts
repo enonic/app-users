@@ -10,7 +10,7 @@ export type {
   StepDialogPayload,
   StepDialogState,
   StepDialogStore,
-  StepDialogView,
+  StepDialogLayout,
 } from './step-dialog.store';
 export { failureNotice, runStepDialogSave } from './step-dialog-save';
 export type { StepDialogSaveOptions, StepDialogWriteContext } from './step-dialog-save';

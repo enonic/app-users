@@ -16,7 +16,7 @@ export type StepDialogFooterProps<Step extends string, Field extends string, For
 
 const STEP_DIALOG_FOOTER_NAME = 'StepDialogFooter';
 
-/** The stepper in wizard view; Cancel and Save in step view. */
+/** The stepper in the wizard layout; Cancel and Save in the step layout. */
 export function StepDialogFooter<Step extends string, Field extends string, Form, Entity>({
   store,
   question,
@@ -24,11 +24,11 @@ export function StepDialogFooter<Step extends string, Field extends string, Form
   onCancel,
   'data-component': componentName = STEP_DIALOG_FOOTER_NAME,
 }: StepDialogFooterProps<Step, Field, Form, Entity>) {
-  const { view, mode, saving } = useStore(store.$state, { keys: ['view', 'mode', 'saving'] });
+  const { layout, mode, saving } = useStore(store.$state, { keys: ['layout', 'mode', 'saving'] });
   const unanswered = useStore(store.$unanswered);
   const changed = useStore(store.$changed);
 
-  if (view === 'wizard') {
+  if (layout === 'wizard') {
     return (
       <ActionDialog.Footer data-component={componentName} question={question}>
         <ActionDialog.StepIndicator

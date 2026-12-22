@@ -18,7 +18,7 @@ import {
   type StepDialogExternal,
   type StepDialogMode,
   type StepDialogState,
-  type StepDialogView,
+  type StepDialogLayout,
 } from '../../../shared/step-dialog';
 import { USER_EDITOR_STEPS, type UserEditorStep } from './user-editor-steps';
 import {
@@ -33,7 +33,7 @@ import {
 } from './user-form';
 
 export type UserEditorMode = StepDialogMode;
-export type UserEditorView = StepDialogView;
+export type UserEditorLayout = StepDialogLayout;
 export type UserEditorState = StepDialogState<UserEditorStep, UserFormField, UserForm, User>;
 
 export const userNameCheck = createPrincipalNameCheck('user');
@@ -46,6 +46,9 @@ export const userEmailCheck = createUserEmailCheck();
  * A service account is a user of the system store: the provider is settled, never offered.
  */
 export const $userEditorServiceAccount = atom(false);
+
+/** The view that adds a public key, opened from the Credentials step in place of the steps. */
+export const ADD_PUBLIC_KEY_VIEW = 'addPublicKey';
 
 /** The steps a service account's wizard skips: its provider is the system store, nothing to choose. */
 export const SERVICE_ACCOUNT_OMITTED_STEPS: readonly UserEditorStep[] = ['idProvider'];
@@ -157,6 +160,7 @@ export function openServiceAccountEditorAt(user: User, step: UserEditorStep): vo
 }
 
 export const closeUserEditor = userEditorDialog.close;
+export const closeAddPublicKey = userEditorDialog.closeView;
 export const goToUserEditorStep = userEditorDialog.goToStep;
 export const markUserEditorFieldVisited = userEditorDialog.markVisited;
 export const updateUserEditorForm = userEditorDialog.update;
@@ -218,6 +222,10 @@ export function clearUserEditorPassword(cleared: boolean): void {
 
 export function setUserEditorDisabled(disabled: boolean): void {
   updateUserEditorForm({ disabled });
+}
+
+export function openAddPublicKey(): void {
+  userEditorDialog.openView(ADD_PUBLIC_KEY_VIEW);
 }
 
 export function stagePublicKey(pending: Omit<PendingPublicKey, 'id'>): void {
