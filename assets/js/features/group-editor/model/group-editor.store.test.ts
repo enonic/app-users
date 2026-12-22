@@ -30,9 +30,9 @@ describe('openGroupEditor', () => {
   it('opens the whole wizard at its first step', () => {
     openGroupEditor({ mode: 'create' });
 
-    const { open, view, step } = $groupEditor.get();
+    const { open, layout, step } = $groupEditor.get();
 
-    expect({ open, view, step }).toEqual({ open: true, view: 'wizard', step: 'idProvider' });
+    expect({ open, layout, step }).toEqual({ open: true, layout: 'wizard', step: 'idProvider' });
   });
 
   it('derives the name from the display name until it is typed', () => {
@@ -47,12 +47,12 @@ describe('openGroupEditorAt', () => {
   it('opens one step of an existing group, with the form seeded from it', () => {
     openGroupEditorAt(MANAGERS, 'members');
 
-    const { open, mode, view, step, form, saved, entity } = $groupEditor.get();
+    const { open, mode, layout, step, form, saved, entity } = $groupEditor.get();
 
-    expect({ open, mode, view, step }).toEqual({
+    expect({ open, mode, layout, step }).toEqual({
       open: true,
       mode: 'edit',
-      view: 'step',
+      layout: 'step',
       step: 'members',
     });
     expect(entity).toBe(MANAGERS);

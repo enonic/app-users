@@ -37,8 +37,8 @@ export function StepDialog<Step extends string, Field extends string, Form, Enti
   onSave,
   'data-component': componentName = STEP_DIALOG_NAME,
 }: StepDialogProps<Step, Field, Form, Entity>) {
-  const { open, view, step, saving } = useStore(store.$state, {
-    keys: ['open', 'view', 'step', 'saving'],
+  const { open, layout, step, saving } = useStore(store.$state, {
+    keys: ['open', 'layout', 'step', 'saving'],
   });
   const locks = useStore(store.$stepLocks);
   const dirty = useStore(store.$dirty);
@@ -57,7 +57,7 @@ export function StepDialog<Step extends string, Field extends string, Form, Enti
   });
 
   const shown =
-    view === 'wizard'
+    layout === 'wizard'
       ? store.steps.order.filter((value) => omit?.includes(value) !== true)
       : [step];
 

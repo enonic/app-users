@@ -74,12 +74,12 @@ describe('open', () => {
   it('opens the whole wizard at its first step', () => {
     store.open({ mode: 'create' });
 
-    const { open, mode, view, step, entity } = store.$state.get();
+    const { open, mode, layout, step, entity } = store.$state.get();
 
-    expect({ open, mode, view, step, entity }).toEqual({
+    expect({ open, mode, layout, step, entity }).toEqual({
       open: true,
       mode: 'create',
-      view: 'wizard',
+      layout: 'wizard',
       step: 'general',
       entity: undefined,
     });
@@ -108,12 +108,12 @@ describe('openAt', () => {
   it('opens one step of an existing entity alone', () => {
     store.openAt(ALICE, 'members', ALICE.displayName);
 
-    const { open, mode, view, step, title, entity } = store.$state.get();
+    const { open, mode, layout, step, title, entity } = store.$state.get();
 
-    expect({ open, mode, view, step, title }).toEqual({
+    expect({ open, mode, layout, step, title }).toEqual({
       open: true,
       mode: 'edit',
-      view: 'step',
+      layout: 'step',
       step: 'members',
       title: 'Alice',
     });
@@ -134,7 +134,7 @@ describe('openAt', () => {
     store.close();
     store.open({ mode: 'create' });
 
-    expect(store.$state.get()).toMatchObject({ view: 'wizard', title: '#dialog.create#' });
+    expect(store.$state.get()).toMatchObject({ layout: 'wizard', title: '#dialog.create#' });
   });
 });
 

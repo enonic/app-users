@@ -33,9 +33,9 @@ describe('openIdProviderEditor', () => {
   it('opens the whole wizard at its first step', () => {
     openIdProviderEditor({ mode: 'create' });
 
-    const { open, view, step } = $idProviderEditor.get();
+    const { open, layout, step } = $idProviderEditor.get();
 
-    expect({ open, view, step }).toEqual({ open: true, view: 'wizard', step: 'general' });
+    expect({ open, layout, step }).toEqual({ open: true, layout: 'wizard', step: 'general' });
   });
 
   it('derives the name from the display name until it is typed', () => {
@@ -50,12 +50,12 @@ describe('openIdProviderEditorAt', () => {
   it('opens one step of an existing provider, with the form seeded from it', () => {
     openIdProviderEditorAt(LDAP, 'permissions');
 
-    const { open, mode, view, step, form, saved, entity } = $idProviderEditor.get();
+    const { open, mode, layout, step, form, saved, entity } = $idProviderEditor.get();
 
-    expect({ open, mode, view, step }).toEqual({
+    expect({ open, mode, layout, step }).toEqual({
       open: true,
       mode: 'edit',
-      view: 'step',
+      layout: 'step',
       step: 'permissions',
     });
     expect(entity).toBe(LDAP);

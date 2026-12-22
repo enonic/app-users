@@ -13,6 +13,6 @@ export {
   openUserEditorAt,
   type UserEditorMode,
   type UserEditorState,
-  type UserEditorView,
+  type UserEditorLayout,
 } from './model/user-editor.store';
 export type { UserEditorPayload } from './model/user-form';

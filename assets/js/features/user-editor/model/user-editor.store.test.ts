@@ -46,9 +46,9 @@ describe('openUserEditor', () => {
   it('opens the whole wizard at its first step', () => {
     openUserEditor({ mode: 'create' });
 
-    const { open, view, step } = $userEditor.get();
+    const { open, layout, step } = $userEditor.get();
 
-    expect({ open, view, step }).toEqual({ open: true, view: 'wizard', step: 'idProvider' });
+    expect({ open, layout, step }).toEqual({ open: true, layout: 'wizard', step: 'idProvider' });
   });
 
   it('derives the name from the display name until it is typed', () => {
@@ -63,12 +63,12 @@ describe('openUserEditorAt', () => {
   it('opens one step of an existing user, with the form seeded from it', () => {
     openUserEditorAt(ALICE, 'roles');
 
-    const { open, mode, view, step, form, saved, entity } = $userEditor.get();
+    const { open, mode, layout, step, form, saved, entity } = $userEditor.get();
 
-    expect({ open, mode, view, step }).toEqual({
+    expect({ open, mode, layout, step }).toEqual({
       open: true,
       mode: 'edit',
-      view: 'step',
+      layout: 'step',
       step: 'roles',
     });
     expect(entity).toBe(ALICE);

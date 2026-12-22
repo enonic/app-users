@@ -18,7 +18,7 @@ import {
   type StepDialogExternal,
   type StepDialogMode,
   type StepDialogState,
-  type StepDialogView,
+  type StepDialogLayout,
 } from '../../../shared/step-dialog';
 import { USER_EDITOR_STEPS, type UserEditorStep } from './user-editor-steps';
 import {
@@ -33,7 +33,7 @@ import {
 } from './user-form';
 
 export type UserEditorMode = StepDialogMode;
-export type UserEditorView = StepDialogView;
+export type UserEditorLayout = StepDialogLayout;
 export type UserEditorState = StepDialogState<UserEditorStep, UserFormField, UserForm, User>;
 
 export const userNameCheck = createPrincipalNameCheck('user');

@@ -7,7 +7,7 @@ import type { Steps } from './steps';
 export type StepDialogMode = 'create' | 'edit';
 
 /** `wizard` walks every step; `step` shows one alone, with Cancel and Save in place of the stepper. */
-export type StepDialogView = 'wizard' | 'step';
+export type StepDialogLayout = 'wizard' | 'step';
 
 export type StepDialogPayload<Entity> = { mode: 'create' } | { mode: 'edit'; entity: Entity };
 
@@ -19,7 +19,7 @@ export type StepDialogPayload<Entity> = { mode: 'create' } | { mode: 'edit'; ent
 export type StepDialogState<Step extends string, Field extends string, Form, Entity> = {
   open: boolean;
   mode: StepDialogMode;
-  view: StepDialogView;
+  layout: StepDialogLayout;
   step: Step;
   title: string;
   form: Form;
@@ -104,7 +104,7 @@ export function createStepDialogStore<Step extends string, Field extends string,
   const initial: State = {
     open: false,
     mode: 'create',
-    view: 'wizard',
+    layout: 'wizard',
     step: firstStep,
     title: '',
     form: initialForm({ mode: 'create' }),
@@ -133,10 +133,10 @@ export function createStepDialogStore<Step extends string, Field extends string,
     steps.locked(errors, external.busy),
   );
 
-  // ! In `'step'` view only the step on screen gates: a field on another is out of the user's reach, and
+  // ! In the `'step'` layout only the step on screen gates: a field on another is out of the user's reach, and
   // ! an edit sends it back as the entity holds it.
-  const $unanswered = computed([$state, $errors], ({ view, step }, errors) => {
-    if (view === 'wizard') {
+  const $unanswered = computed([$state, $errors], ({ layout, step }, errors) => {
+    if (layout === 'wizard') {
       return steps.firstWithError(errors);
     }
 
@@ -181,7 +181,7 @@ export function createStepDialogStore<Step extends string, Field extends string,
         ...initial,
         open: true,
         mode: 'edit',
-        view: 'step',
+        layout: 'step',
         step,
         title,
         entity,
