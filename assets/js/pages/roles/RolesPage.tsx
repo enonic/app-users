@@ -19,7 +19,7 @@ import { useBrowseSection } from '../../widgets/browse-screen/useBrowseSection';
 import { ManagedModeBanner } from '../../widgets/browse-toolbar/ManagedModeBanner';
 import { rolesFilter } from './model/filter.store';
 import { ROLE_ACTIONS } from './model/roles.actions';
-import { filterRolesByBucket, SCOPE_FIELD, scopeField, searchRoles } from './model/roles.filter';
+import { filterRolesByBucket, scopeField, searchRoles } from './model/roles.filter';
 import { toRoleRow } from './model/roles.rows';
 import { loadRolesScreen } from './model/roles.screen';
 import { rolesSelection } from './model/selection.store';

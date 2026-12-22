@@ -64,8 +64,9 @@ function buildCss(pageComponent) {
     filterApplyButton: `${COMBOBOX.POPUP} button[data-component='Button']`,
     filterOptionLabel: 'span.truncate',
     filterOptionCount: 'span.tabular-nums',
-    // The input once a field has been entered: it invites one of the field's values.
-    filterValueInput: `${SEARCH} input[data-component='Combobox.Input'][placeholder='Pick a value']`,
+    // The input once a field has been entered: its name invites one of the field's values. The
+    // placeholder does not tell it, as it is empty while the filter holds a tag.
+    filterValueInput: `${SEARCH} input[data-component='Combobox.Input'][aria-label$=': Pick a value']`,
     // List header (BrowseListHeader)
     listHeader: HEADER,
     selectAllCheckbox: `${HEADER} [data-component='Checkbox'] input`,
@@ -461,7 +462,7 @@ class BrowsePage extends SectionPage {
   }
 
   // Enters the field with the id ('idProvider'): its option is clicked and the dropdown moves on
-  // to the field's values, the input now inviting one ('Pick a value').
+  // to the field's values, the input now named after it ('<Field>: Pick a value').
   async openFilterFieldValues(fieldId) {
     try {
       if (!(await this.isElementDisplayed(this.css.filterPopup))) {

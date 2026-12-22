@@ -23,12 +23,7 @@ import { GroupDeleteDialog } from './GroupDeleteDialog';
 import { GroupsItemPage } from './GroupsItemPage';
 import { groupsFilter } from './model/filter.store';
 import { createGroupActions } from './model/groups.actions';
-import {
-  filterByIdProvider,
-  ID_PROVIDER_FIELD,
-  idProviderField,
-  searchGroups,
-} from './model/groups.filter';
+import { filterByIdProvider, idProviderField, searchGroups } from './model/groups.filter';
 import { toGroupRow } from './model/groups.rows';
 import { loadGroupsScreen } from './model/groups.screen';
 import { sortGroups } from './model/groups.sort';

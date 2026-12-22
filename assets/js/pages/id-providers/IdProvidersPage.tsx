@@ -28,7 +28,6 @@ import { IdProvidersItemPage } from './IdProvidersItemPage';
 import { idProvidersFilter } from './model/filter.store';
 import { ID_PROVIDER_ACTIONS } from './model/id-providers.actions';
 import {
-  APPLICATION_FIELD,
   applicationField,
   filterByApplication,
   searchIdProviders,
