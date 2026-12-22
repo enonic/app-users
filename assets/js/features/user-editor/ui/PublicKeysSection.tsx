@@ -1,19 +1,18 @@
 import { Button, GridList, IconButton } from '@enonic/ui';
 import { Plus, X } from 'lucide-react';
-import { useState } from 'preact/hooks';
 
 import type { PublicKey } from '../../../entities/principal';
 import { i18n, useI18n } from '../../../shared/i18n';
 import { FieldLabel } from '../../../shared/ui/FieldLabel';
 import { visiblePublicKeys, type PublicKeyRow } from '../model/public-key-changes';
 import {
+  ADD_PUBLIC_KEY_VIEW,
   dropStagedPublicKey,
   keepPublicKey,
-  stagePublicKey,
+  openAddPublicKey,
   stagePublicKeyRemoval,
 } from '../model/user-editor.store';
 import type { UserForm } from '../model/user-form';
-import { AddPublicKeyDialog } from './AddPublicKeyDialog';
 import { PublicKeyCard } from './PublicKeyCard';
 
 export type PublicKeysSectionProps = {
@@ -34,8 +33,6 @@ export function PublicKeysSection({ form, stored }: PublicKeysSectionProps) {
   const removeKeyLabel = (row: PublicKeyRow): string =>
     i18n('users.dialog.removePublicKey', row.label ?? row.kid ?? '');
 
-  const [adding, setAdding] = useState(false);
-
   const rows = visiblePublicKeys(stored, form);
 
   return (
@@ -49,7 +46,8 @@ export function PublicKeysSection({ form, stored }: PublicKeysSectionProps) {
           className="shrink-0"
           endIcon={Plus}
           label={addKeyLabel}
-          onClick={() => setAdding(true)}
+          data-opens-view={ADD_PUBLIC_KEY_VIEW}
+          onClick={openAddPublicKey}
         />
       </div>
 
@@ -95,8 +93,6 @@ export function PublicKeysSection({ form, stored }: PublicKeysSectionProps) {
           ))}
         </GridList>
       )}
-
-      <AddPublicKeyDialog open={adding} onStage={stagePublicKey} onClose={() => setAdding(false)} />
     </div>
   );
 }

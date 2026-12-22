@@ -8,8 +8,11 @@ import {
   $userEditorErrors,
   $userEditorProviders,
   $userEditorServiceAccount,
+  ADD_PUBLIC_KEY_VIEW,
+  closeAddPublicKey,
   closeUserEditor,
   markUserEditorDisplayNameVisited,
+  openAddPublicKey,
   openServiceAccountEditor,
   openServiceAccountEditorAt,
   openUserEditor,
@@ -215,6 +218,19 @@ describe('openServiceAccountEditor', () => {
     openUserEditor({ mode: 'create' });
 
     expect($userEditorServiceAccount.get()).toBe(false);
+  });
+});
+
+describe('openAddPublicKey', () => {
+  it('shows the public key form in place of the step, and returns to that step', () => {
+    openServiceAccountEditorAt(ALICE, 'credentials');
+    openAddPublicKey();
+
+    expect($userEditor.get()).toMatchObject({ view: ADD_PUBLIC_KEY_VIEW, step: 'credentials' });
+
+    closeAddPublicKey();
+
+    expect($userEditor.get()).toMatchObject({ open: true, view: 'main', step: 'credentials' });
   });
 });
 

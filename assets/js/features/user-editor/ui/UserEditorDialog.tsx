@@ -15,11 +15,13 @@ import { forgetUserEditDetail, showUserForEdit } from '../model/user-edit-detail
 import {
   $userEditor,
   $userEditorServiceAccount,
+  ADD_PUBLIC_KEY_VIEW,
   SERVICE_ACCOUNT_OMITTED_STEPS,
   userEditorDialog,
 } from '../model/user-editor.store';
 import type { UserForm } from '../model/user-form';
 import { useUserEditorMemberships } from '../model/useUserEditorMemberships';
+import { AddPublicKeyForm } from './AddPublicKeyForm';
 import { USER_EDITOR_STEP_PANELS } from './steps';
 
 type Notices = Record<'created' | 'updated' | 'createFailed' | 'updateFailed', string>;
@@ -50,6 +52,8 @@ export type UserEditorDialogProps = {
 };
 
 const USER_EDITOR_DIALOG_NAME = 'UserEditorDialog';
+
+const USER_EDITOR_VIEWS = { [ADD_PUBLIC_KEY_VIEW]: AddPublicKeyForm };
 
 export function UserEditorDialog({
   onSaved,
@@ -112,6 +116,7 @@ export function UserEditorDialog({
       store={userEditorDialog}
       glyph={<Glyph size={40} strokeWidth={1.5} className="text-main" aria-hidden />}
       panels={USER_EDITOR_STEP_PANELS}
+      views={USER_EDITOR_VIEWS}
       omit={serviceAccount ? SERVICE_ACCOUNT_OMITTED_STEPS : undefined}
       data-component={componentName}
       onSave={() => void save()}

@@ -47,6 +47,9 @@ export const userEmailCheck = createUserEmailCheck();
  */
 export const $userEditorServiceAccount = atom(false);
 
+/** The view that adds a public key, opened from the Credentials step in place of the steps. */
+export const ADD_PUBLIC_KEY_VIEW = 'addPublicKey';
+
 /** The steps a service account's wizard skips: its provider is the system store, nothing to choose. */
 export const SERVICE_ACCOUNT_OMITTED_STEPS: readonly UserEditorStep[] = ['idProvider'];
 
@@ -157,6 +160,7 @@ export function openServiceAccountEditorAt(user: User, step: UserEditorStep): vo
 }
 
 export const closeUserEditor = userEditorDialog.close;
+export const closeAddPublicKey = userEditorDialog.closeView;
 export const goToUserEditorStep = userEditorDialog.goToStep;
 export const markUserEditorFieldVisited = userEditorDialog.markVisited;
 export const updateUserEditorForm = userEditorDialog.update;
@@ -218,6 +222,10 @@ export function clearUserEditorPassword(cleared: boolean): void {
 
 export function setUserEditorDisabled(disabled: boolean): void {
   updateUserEditorForm({ disabled });
+}
+
+export function openAddPublicKey(): void {
+  userEditorDialog.openView(ADD_PUBLIC_KEY_VIEW);
 }
 
 export function stagePublicKey(pending: Omit<PendingPublicKey, 'id'>): void {
