@@ -2,7 +2,7 @@ import { atom } from 'nanostores';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import type { FieldErrors } from '../form';
-import { createStepDialogStore, type StepDialogExternal } from './step-dialog.store';
+import { createStepDialogStore, MAIN_VIEW, type StepDialogExternal } from './step-dialog.store';
 import { defineSteps } from './steps';
 
 type Field = 'name' | 'displayName' | 'email';
@@ -135,6 +135,63 @@ describe('openAt', () => {
     store.open({ mode: 'create' });
 
     expect(store.$state.get()).toMatchObject({ layout: 'wizard', title: '#dialog.create#' });
+  });
+});
+
+describe('openView and closeView', () => {
+  it('shows a form in place of the steps, which stay as they were', () => {
+    store.openAt(ALICE, 'members', ALICE.displayName);
+    store.update({ displayName: 'Alice Cooper' });
+    store.openView('config');
+
+    const { open, layout, view, step, form } = store.$state.get();
+
+    expect({ open, layout, view, step }).toEqual({
+      open: true,
+      layout: 'step',
+      view: 'config',
+      step: 'members',
+    });
+    expect(form.displayName).toBe('Alice Cooper');
+  });
+
+  it('returns to the steps with nothing left of what the view reported', () => {
+    store.open({ mode: 'create' });
+    store.openView('config');
+    store.setViewDirty(true);
+    store.closeView();
+
+    expect(store.$state.get()).toMatchObject({ open: true, view: MAIN_VIEW, viewDirty: false });
+  });
+
+  it('opens a view clean, whatever the one before it reported', () => {
+    store.open({ mode: 'create' });
+    store.openView('config');
+    store.setViewDirty(true);
+    store.openView('key');
+
+    expect(store.$state.get()).toMatchObject({ view: 'key', viewDirty: false });
+  });
+
+  it('keeps a dirty view out of what the dialog itself would lose', () => {
+    store.open({ mode: 'create' });
+    store.openView('config');
+    store.setViewDirty(true);
+
+    expect(store.$dirty.get()).toBe(false);
+  });
+
+  it('starts every open on the main view, another left open or not', () => {
+    store.open({ mode: 'create' });
+    store.openView('config');
+    store.setViewDirty(true);
+    store.close();
+    expect(store.$state.get()).toMatchObject({ view: MAIN_VIEW, viewDirty: false });
+
+    store.open({ mode: 'create' });
+    store.openView('config');
+    store.openAt(ALICE, 'members', ALICE.displayName);
+    expect(store.$state.get().view).toBe(MAIN_VIEW);
   });
 });
 
