@@ -356,12 +356,11 @@ describe('listUsers', () => {
     expect(calledWith()?.query).toBe('(userStoreKey="ldap" OR userStoreKey="system")');
   });
 
-  it('ignores an empty provider list', () => {
+  it('answers no user for an empty provider list, as no provider passes', () => {
     vi.mocked(findUsers).mockReturnValue(found([]));
 
-    listUsers({ idProviders: [] });
-
-    expect(calledWith()?.query).toBe('');
+    expect(listUsers({ idProviders: [] })).toEqual({ total: 0, hits: [] });
+    expect(findUsers).not.toHaveBeenCalled();
   });
 
   // ? What keeps the system store's users off the Users screen: they are served by the Service Accounts

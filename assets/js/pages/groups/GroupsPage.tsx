@@ -1,4 +1,4 @@
-import { textOf, valuesOf } from '@enonic/ui-kit';
+import { textOf } from '@enonic/ui-kit';
 import { useStore } from '@nanostores/preact';
 import { useMemo } from 'preact/hooks';
 
@@ -23,12 +23,7 @@ import { GroupDeleteDialog } from './GroupDeleteDialog';
 import { GroupsItemPage } from './GroupsItemPage';
 import { groupsFilter } from './model/filter.store';
 import { createGroupActions } from './model/groups.actions';
-import {
-  filterByIdProvider,
-  ID_PROVIDER_FIELD,
-  idProviderField,
-  searchGroups,
-} from './model/groups.filter';
+import { filterByIdProvider, idProviderField, searchGroups } from './model/groups.filter';
 import { toGroupRow } from './model/groups.rows';
 import { loadGroupsScreen } from './model/groups.screen';
 import { sortGroups } from './model/groups.sort';
@@ -91,7 +86,7 @@ export function GroupsPage() {
 
   // Narrow first, order last.
   const visible = useMemo(
-    () => sortGroups(filterByIdProvider(searched, valuesOf(query, ID_PROVIDER_FIELD)), sort),
+    () => sortGroups(filterByIdProvider(searched, query), sort),
     [searched, query, sort],
   );
 

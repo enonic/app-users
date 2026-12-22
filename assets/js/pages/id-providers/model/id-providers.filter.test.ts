@@ -1,3 +1,4 @@
+import { EMPTY_FILTER, fieldTerm } from '@enonic/ui-kit';
 import { describe, expect, it } from 'vite-plus/test';
 
 import type { IdProvider } from '../../../entities/principal';
@@ -91,24 +92,40 @@ describe('searchIdProviders', () => {
 
 describe('filterByApplication', () => {
   it('narrows nothing when no application is ticked', () => {
-    expect(filterByApplication(all, new Set())).toEqual(all);
+    expect(filterByApplication(all, EMPTY_FILTER)).toEqual(all);
   });
 
   it('keeps every provider on the ticked application', () => {
-    expect(filterByApplication(all, new Set([STANDARD.key]))).toEqual([system, staff]);
+    expect(filterByApplication(all, [fieldTerm(APPLICATION_FIELD, STANDARD.key)])).toEqual([
+      system,
+      staff,
+    ]);
   });
 
   it('keeps the union of several ticked applications', () => {
-    expect(filterByApplication(all, new Set([OIDC.key, UNBOUND_ENTRY]))).toEqual([entra, partners]);
+    expect(
+      filterByApplication(all, [fieldTerm(APPLICATION_FIELD, OIDC.key, UNBOUND_ENTRY)]),
+    ).toEqual([entra, partners]);
+  });
+
+  it('keeps the providers every condition lets through', () => {
+    expect(
+      filterByApplication(all, [
+        fieldTerm(APPLICATION_FIELD, OIDC.key, UNBOUND_ENTRY),
+        fieldTerm(APPLICATION_FIELD, OIDC.key),
+      ]),
+    ).toEqual([entra]);
   });
 
   it('collects the providers bound to nothing under one entry', () => {
-    expect(filterByApplication(all, new Set([UNBOUND_ENTRY]))).toEqual([partners]);
+    expect(filterByApplication(all, [fieldTerm(APPLICATION_FIELD, UNBOUND_ENTRY)])).toEqual([
+      partners,
+    ]);
   });
 
   it('leaves the providers it was given alone', () => {
     const original = [...all];
-    filterByApplication(all, new Set([STANDARD.key]));
+    filterByApplication(all, [fieldTerm(APPLICATION_FIELD, STANDARD.key)]);
 
     expect(all).toEqual(original);
   });

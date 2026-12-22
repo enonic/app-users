@@ -1,3 +1,4 @@
+import { EMPTY_FILTER, fieldTerm } from '@enonic/ui-kit';
 import { describe, expect, it } from 'vite-plus/test';
 
 import type { Group } from '../../../entities/principal';
@@ -61,24 +62,36 @@ describe('searchGroups', () => {
 
 describe('filterByIdProvider', () => {
   it('narrows nothing when no provider is ticked', () => {
-    expect(filterByIdProvider(all, new Set())).toEqual(all);
+    expect(filterByIdProvider(all, EMPTY_FILTER)).toEqual(all);
   });
 
   it('keeps every group from the ticked provider', () => {
-    expect(filterByIdProvider(all, new Set(['system']))).toEqual([editors, support]);
+    expect(filterByIdProvider(all, [fieldTerm(ID_PROVIDER_FIELD, 'system')])).toEqual([
+      editors,
+      support,
+    ]);
   });
 
   it('keeps the union of several ticked providers', () => {
-    expect(filterByIdProvider(all, new Set(['system', 'ldap']))).toEqual(all);
+    expect(filterByIdProvider(all, [fieldTerm(ID_PROVIDER_FIELD, 'system', 'ldap')])).toEqual(all);
+  });
+
+  it('keeps the groups every condition lets through', () => {
+    expect(
+      filterByIdProvider(all, [
+        fieldTerm(ID_PROVIDER_FIELD, 'system'),
+        fieldTerm(ID_PROVIDER_FIELD, 'ldap'),
+      ]),
+    ).toEqual([]);
   });
 
   it('answers empty when no group comes from the ticked provider', () => {
-    expect(filterByIdProvider(all, new Set(['entraid']))).toEqual([]);
+    expect(filterByIdProvider(all, [fieldTerm(ID_PROVIDER_FIELD, 'entraid')])).toEqual([]);
   });
 
   it('leaves the groups it was given alone', () => {
     const original = [...all];
-    filterByIdProvider(all, new Set(['system']));
+    filterByIdProvider(all, [fieldTerm(ID_PROVIDER_FIELD, 'system')]);
 
     expect(all).toEqual(original);
   });

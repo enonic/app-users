@@ -1,4 +1,4 @@
-import { textOf, valuesOf } from '@enonic/ui-kit';
+import { conditionsOf, textOf, type FilterQuery } from '@enonic/ui-kit';
 import { atom, computed, type ReadableAtom } from 'nanostores';
 
 import { DEFAULT_PRINCIPAL_SORT, type PrincipalSort } from '../../../entities/principal';
@@ -18,7 +18,7 @@ export const PAGE_SIZE = 50;
  */
 export type UsersQueryState = {
   search?: string;
-  idProviders: readonly string[];
+  idProviders?: readonly string[];
   sort: PrincipalSort;
 };
 
@@ -30,7 +30,7 @@ export const $usersQuery: ReadableAtom<UsersQueryState> = computed(
     const search = textOf(query);
     return {
       search: search.length === 0 ? undefined : search,
-      idProviders: [...valuesOf(query, ID_PROVIDER_FIELD)],
+      idProviders: providersOf(query),
       sort,
     };
   },
@@ -43,4 +43,15 @@ export function setUsersSort(sort: PrincipalSort): void {
 /** The filter is cleared on leaving by `useBrowseSection`; the order is this section's own. */
 export function clearUsersQuery(): void {
   $usersSort.set(DEFAULT_PRINCIPAL_SORT);
+}
+
+/**
+ * A user has one provider, so the conditions on it, ANDed, leave the providers each of them holds:
+ * none when they hold none in common, and no list at all when no condition narrows by provider.
+ */
+function providersOf(query: FilterQuery): readonly string[] | undefined {
+  const [first, ...rest] = conditionsOf(query, ID_PROVIDER_FIELD);
+  return first === undefined
+    ? undefined
+    : [...first].filter((provider) => rest.every((values) => values.has(provider)));
 }

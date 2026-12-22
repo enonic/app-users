@@ -49,7 +49,7 @@ const css = {
   // ItemSetOccurrenceView per occurrence - a header button labelled by the occurrence, over the
   // set's inputs.
   itemSets: `${BODY} [data-component='ItemSetView']`,
-  itemSetTitle: "[data-component='SetHeader'] span.font-semibold",
+  itemSetTitle: "[data-component='SetHeader'] div.font-semibold",
   itemSetAddButton: "button[aria-label='Add']",
   itemSetOccurrenceLabel: "[data-component='ItemSetOccurrenceView'] button span.truncate",
   cancelButton: `${FOOTER} button[aria-label='Cancel']`,
@@ -204,7 +204,8 @@ class ApplicationConfigDialog extends SectionPage {
   async getItemSet(title) {
     const sets = await this.getDisplayedElements(css.itemSets);
     for (const set of sets) {
-      if ((await set.$(css.itemSetTitle).getText()) === title) {
+      const text = await set.$(css.itemSetTitle).getText();
+      if (text.replace(/\s*\(Required\)$/, '') === title) {
         return set;
       }
     }

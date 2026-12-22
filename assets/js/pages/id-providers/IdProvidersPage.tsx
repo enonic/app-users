@@ -1,4 +1,4 @@
-import { textOf, valuesOf } from '@enonic/ui-kit';
+import { textOf } from '@enonic/ui-kit';
 import { useStore } from '@nanostores/preact';
 import { ShieldLock } from 'lucide-react';
 import { useMemo } from 'preact/hooks';
@@ -28,7 +28,6 @@ import { IdProvidersItemPage } from './IdProvidersItemPage';
 import { idProvidersFilter } from './model/filter.store';
 import { ID_PROVIDER_ACTIONS } from './model/id-providers.actions';
 import {
-  APPLICATION_FIELD,
   applicationField,
   filterByApplication,
   searchIdProviders,
@@ -74,8 +73,7 @@ export function IdProvidersPage() {
 
   // Narrow first, order last.
   const visible = useMemo(
-    () =>
-      sortByDisplayName(filterByApplication(searched, valuesOf(query, APPLICATION_FIELD)), sort),
+    () => sortByDisplayName(filterByApplication(searched, query), sort),
     [searched, query, sort],
   );
 

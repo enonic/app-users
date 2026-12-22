@@ -1,3 +1,4 @@
+import { EMPTY_FILTER, fieldTerm } from '@enonic/ui-kit';
 import { describe, expect, it } from 'vite-plus/test';
 
 import type { Role } from '../../../entities/principal';
@@ -115,27 +116,22 @@ describe('filterRolesByBucket', () => {
   const all = [admin, store, expert, intranetEditor, intranetOwner];
 
   it('narrows nothing when no bucket is ticked', () => {
-    expect(filterRolesByBucket(all, new Set())).toEqual(all);
+    expect(filterRolesByBucket(all, EMPTY_FILTER)).toEqual(all);
   });
 
   it('keeps only the ticked bucket', () => {
-    expect(filterRolesByBucket(all, new Set([CUSTOM_BUCKET]))).toEqual([store]);
+    expect(filterRolesByBucket(all, [fieldTerm(SCOPE_FIELD, CUSTOM_BUCKET)])).toEqual([store]);
   });
 
   it('keeps the union of several ticked buckets', () => {
-    const selected = new Set([SYSTEM_BUCKET, projectBucketId('intranet')]);
+    const query = [fieldTerm(SCOPE_FIELD, SYSTEM_BUCKET, projectBucketId('intranet'))];
 
-    expect(filterRolesByBucket(all, selected)).toEqual([
-      admin,
-      expert,
-      intranetEditor,
-      intranetOwner,
-    ]);
+    expect(filterRolesByBucket(all, query)).toEqual([admin, expert, intranetEditor, intranetOwner]);
   });
 
   it('leaves the roles it was given alone', () => {
     const original = [...all];
-    filterRolesByBucket(all, new Set([SYSTEM_BUCKET]));
+    filterRolesByBucket(all, [fieldTerm(SCOPE_FIELD, SYSTEM_BUCKET)]);
 
     expect(all).toEqual(original);
   });

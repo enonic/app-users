@@ -49,6 +49,8 @@ function buildCss(pageComponent) {
     searchTermValues: "[data-component='Tag.Prefix'] + span",
     searchTermRemoveButton: (text) =>
       `${SEARCH} [data-component='Tag.Remove'][aria-label='Remove ${text}']`,
+    searchTermEditButton: (text) =>
+      `${SEARCH} [data-component='Tag'] button[aria-label='Change ${text}']`,
     searchClearButton: `${SEARCH} button[aria-label='Clear the filter']`,
     // The dropdown of the search box (the FilterInput's Combobox.Popup), portalled into
     // AppRoot.PortalLayer like the Sort menu: no page prefix. Its options are Listbox.Items whose
@@ -64,8 +66,9 @@ function buildCss(pageComponent) {
     filterApplyButton: `${COMBOBOX.POPUP} button[data-component='Button']`,
     filterOptionLabel: 'span.truncate',
     filterOptionCount: 'span.tabular-nums',
-    // The input once a field has been entered: it invites one of the field's values.
-    filterValueInput: `${SEARCH} input[data-component='Combobox.Input'][placeholder='Pick a value']`,
+    // The input once a field has been entered: its name invites one of the field's values. The
+    // placeholder does not tell it, as it is empty while the filter holds a tag.
+    filterValueInput: `${SEARCH} input[data-component='Combobox.Input'][aria-label$=': Pick a value']`,
     // List header (BrowseListHeader)
     listHeader: HEADER,
     selectAllCheckbox: `${HEADER} [data-component='Checkbox'] input`,
@@ -461,7 +464,7 @@ class BrowsePage extends SectionPage {
   }
 
   // Enters the field with the id ('idProvider'): its option is clicked and the dropdown moves on
-  // to the field's values, the input now inviting one ('Pick a value').
+  // to the field's values, the input now named after it ('<Field>: Pick a value').
   async openFilterFieldValues(fieldId) {
     try {
       if (!(await this.isElementDisplayed(this.css.filterPopup))) {
@@ -518,6 +521,23 @@ class BrowsePage extends SectionPage {
       await this.handleError(
         `${this.pageName} - error after picking the filter value '${id}'`,
         'err_filter_value',
+        err,
+      );
+    }
+  }
+
+  // Opens the values of the field term whose tag reads `text` ('<Field>: <value>'): a click on the
+  // tag edits that term, its values ticked. Entering the field from the list starts a new term.
+  async openSearchTermValues(text) {
+    try {
+      await this.clickOnElement(this.css.searchTermEditButton(text));
+      await this.waitForElementDisplayed(this.css.filterPopup);
+      await this.waitForElementDisplayed(this.css.filterValueOptions);
+      return await this.waitForRender();
+    } catch (err) {
+      await this.handleError(
+        `${this.pageName} - error after opening the values of the term '${text}'`,
+        'err_filter_term',
         err,
       );
     }

@@ -102,6 +102,27 @@ describe('reloadUsersScreen', () => {
     expect(askedOn()?.sort).toBe('displayNameAsc');
   });
 
+  it('asks for the providers every condition holds', async () => {
+    usersFilter.set([fieldTerm(ID_PROVIDER_FIELD, 'ldap', 'system')]);
+    await reloadUsersScreen();
+    expect(askedOn(0)?.idProviders).toEqual(['ldap', 'system']);
+
+    usersFilter.set([
+      fieldTerm(ID_PROVIDER_FIELD, 'ldap', 'system'),
+      fieldTerm(ID_PROVIDER_FIELD, 'system'),
+    ]);
+    await reloadUsersScreen();
+    expect(askedOn(1)?.idProviders).toEqual(['system']);
+
+    usersFilter.set([fieldTerm(ID_PROVIDER_FIELD, 'ldap'), fieldTerm(ID_PROVIDER_FIELD, 'system')]);
+    await reloadUsersScreen();
+    expect(askedOn(2)?.idProviders).toEqual([]);
+
+    usersFilter.set([]);
+    await reloadUsersScreen();
+    expect(askedOn(3)?.idProviders).toBeUndefined();
+  });
+
   // ! The whole point of the nullable root fields: one domain failing must not blank the other. And the
   // ! providers a reload could not read stay on screen, so a ticked one keeps its entry in the menu.
   it('fails only the domain whose field came back null, without losing the loaded providers', async () => {

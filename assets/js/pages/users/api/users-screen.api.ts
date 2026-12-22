@@ -27,7 +27,7 @@ export type UsersPageQuery = {
   start: number;
   count: number;
   search?: string;
-  idProviders: readonly string[];
+  idProviders?: readonly string[];
   sort: PrincipalSort;
 };
 
@@ -56,7 +56,7 @@ function valuesFor(query: UsersPageQuery): GraphQlVariables {
     start: query.start,
     count: query.count,
     search: query.search ?? null,
-    idProviders: query.idProviders.length === 0 ? null : query.idProviders,
+    idProviders: query.idProviders ?? null,
     // ! Pinned, not a choice: the system store's users are the Service Accounts section's (#2674), so
     // ! this screen never sees them, whatever the filter ticks.
     excludeIdProviders: [SYSTEM_ID_PROVIDER],

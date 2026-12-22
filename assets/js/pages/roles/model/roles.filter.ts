@@ -1,4 +1,4 @@
-import type { FilterField, FilterValue } from '@enonic/ui-kit';
+import { passesField, type FilterField, type FilterQuery, type FilterValue } from '@enonic/ui-kit';
 import { Layers } from 'lucide-react';
 
 import {
@@ -71,16 +71,9 @@ export function searchRoles(roles: readonly Role[], query: string): Role[] {
   );
 }
 
-/** No bucket selected narrows nothing, the reading every multi-select filter takes. */
-export function filterRolesByBucket(
-  roles: readonly Role[],
-  selected: ReadonlySet<RoleBucketId>,
-): Role[] {
-  if (selected.size === 0) {
-    return [...roles];
-  }
-
-  return roles.filter((role) => selected.has(bucketOf(role.key)));
+/** No condition on the scope narrows nothing, the reading every multi-select filter takes. */
+export function filterRolesByBucket(roles: readonly Role[], query: FilterQuery): Role[] {
+  return roles.filter((role) => passesField(query, SCOPE_FIELD, bucketOf(role.key)));
 }
 
 /**

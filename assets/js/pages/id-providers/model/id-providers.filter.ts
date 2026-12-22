@@ -1,4 +1,4 @@
-import type { FilterField, FilterValue } from '@enonic/ui-kit';
+import { passesField, type FilterField, type FilterQuery, type FilterValue } from '@enonic/ui-kit';
 import { Package } from 'lucide-react';
 
 import type { IdProvider } from '../../../entities/principal';
@@ -23,16 +23,14 @@ export function applicationEntryOf(provider: IdProvider): string {
   return provider.application?.key ?? UNBOUND_ENTRY;
 }
 
-/** No application ticked narrows nothing, the reading every multi-select filter takes. */
+/** No condition on the application narrows nothing, the reading every multi-select filter takes. */
 export function filterByApplication(
   providers: readonly IdProvider[],
-  selected: ReadonlySet<string>,
+  query: FilterQuery,
 ): IdProvider[] {
-  if (selected.size === 0) {
-    return [...providers];
-  }
-
-  return providers.filter((provider) => selected.has(applicationEntryOf(provider)));
+  return providers.filter((provider) =>
+    passesField(query, APPLICATION_FIELD, applicationEntryOf(provider)),
+  );
 }
 
 /**

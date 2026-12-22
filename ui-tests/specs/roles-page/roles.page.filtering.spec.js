@@ -103,8 +103,8 @@ describe("roles.page.filtering.spec - Roles page: the search by name in either c
       RolesPage.ORIGIN_LABEL.SYSTEM,
     ]);
     assert.deepEqual(await rolesPage.getRoleDisplayNames(), [SYSTEM_ROLE]);
-    // 3. The field, entered again, marks 'System' as picked.
-    await rolesPage.openOriginFilterValues();
+    // 3. The term's tag, clicked, marks 'System' as picked.
+    await rolesPage.openSearchTermValues(RolesPage.originTerm(RolesPage.ORIGIN_LABEL.SYSTEM));
     let values = await rolesPage.getFilterValues();
     let picked = values.find(({ id }) => id === RolesPage.ORIGIN_VALUE.SYSTEM);
     assert.ok(picked?.selected, "'System' should be marked as picked");

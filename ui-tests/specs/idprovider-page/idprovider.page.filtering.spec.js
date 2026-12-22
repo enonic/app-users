@@ -144,8 +144,8 @@ describe('idprovider.page.filtering.spec - ID Providers page: a provider made in
       await idProvidersPage.getProviderApplicationByDisplayName(PROVIDER_NAME),
       APPLICATION,
     );
-    // 4. The field, entered again, marks the application as picked.
-    await idProvidersPage.openApplicationFilterValues();
+    // 4. The term's tag, clicked, marks the application as picked.
+    await idProvidersPage.openSearchTermValues(IdProvidersPage.applicationTerm(APPLICATION));
     values = await idProvidersPage.getFilterValues();
     bound = values.find(({ id }) => id === APPLICATION_KEY);
     assert.ok(bound?.selected, `'${APPLICATION}' should be marked as picked`);

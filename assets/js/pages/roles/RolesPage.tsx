@@ -1,4 +1,4 @@
-import { textOf, valuesOf } from '@enonic/ui-kit';
+import { textOf } from '@enonic/ui-kit';
 import { useStore } from '@nanostores/preact';
 import { useMemo } from 'preact/hooks';
 
@@ -19,7 +19,7 @@ import { useBrowseSection } from '../../widgets/browse-screen/useBrowseSection';
 import { ManagedModeBanner } from '../../widgets/browse-toolbar/ManagedModeBanner';
 import { rolesFilter } from './model/filter.store';
 import { ROLE_ACTIONS } from './model/roles.actions';
-import { filterRolesByBucket, SCOPE_FIELD, scopeField, searchRoles } from './model/roles.filter';
+import { filterRolesByBucket, scopeField, searchRoles } from './model/roles.filter';
 import { toRoleRow } from './model/roles.rows';
 import { loadRolesScreen } from './model/roles.screen';
 import { rolesSelection } from './model/selection.store';
@@ -66,7 +66,7 @@ export function RolesPage() {
   // Narrow first, order last: sorting only what survived is the cheaper half, and the order the rows
   // appear in has to be the final word.
   const visible = useMemo(
-    () => sortByDisplayName(filterRolesByBucket(searched, valuesOf(query, SCOPE_FIELD)), sort),
+    () => sortByDisplayName(filterRolesByBucket(searched, query), sort),
     [searched, query, sort],
   );
 
