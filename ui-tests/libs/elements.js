@@ -8,6 +8,8 @@ const COMMON = {
   // The message under a field. @enonic/ui renders the div for every Input, a live region that is
   // empty until there is an error - `:not(:empty)` leaves those out.
   FIELD_ERROR: `div.text-error:not(:empty)`,
+  // The visible step of an editor; a form opened from a step replaces it until the form closes.
+  STEP_PANEL: "[data-component='Dialog.StepContent']:not([hidden])",
   // The host's toasts (app-settings NotificationList → @enonic/ui Toast), light DOM.
   NOTIFICATION_TEXT: "//*[@data-component='Toast']//*[@data-component='Toast.Description']",
   NOTIFICATION_CLOSE_BUTTON: "//*[@data-component='Toast']//*[@data-component='Toast.Close']",
